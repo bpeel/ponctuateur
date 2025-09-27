@@ -3,12 +3,24 @@
 <dlg:window xmlns:dlg="http://openoffice.org/2000/dialog" xmlns:script="http://openoffice.org/2000/script" dlg:id="Ponctuateur" dlg:left="93" dlg:top="62" dlg:width="317" dlg:height="104" dlg:closeable="true" dlg:moveable="true">
  <dlg:bulletinboard>
   <dlg:button dlg:id="CommandButton2" dlg:tab-index="0" dlg:left="6" dlg:top="90" dlg:width="292" dlg:height="0" dlg:value="CommandButton2"/>
-  <dlg:button dlg:id="find_all" dlg:tab-index="1" dlg:left="4" dlg:top="4" dlg:width="55" dlg:height="20" dlg:value="Tout rechercher"/>
-  <dlg:button dlg:id="find_prev" dlg:tab-index="2" dlg:left="59" dlg:top="4" dlg:width="79" dlg:height="20" dlg:value="Rechercher le précédent"/>
-  <dlg:button dlg:id="find_next" dlg:tab-index="3" dlg:left="137" dlg:top="4" dlg:width="70" dlg:height="20" dlg:value="Rechercher le suivant"/>
-  <dlg:button dlg:id="replace" dlg:tab-index="4" dlg:left="209" dlg:top="4" dlg:width="45" dlg:height="20" dlg:value="Remplacer"/>
-  <dlg:button dlg:id="replace_all" dlg:tab-index="5" dlg:left="254" dlg:top="4" dlg:width="54" dlg:height="20" dlg:value="Tout remplacer"/>
-  <dlg:button dlg:id="close" dlg:tab-index="6" dlg:left="279" dlg:top="83" dlg:width="29" dlg:height="14" dlg:value="Fermer"/>
+  <dlg:button dlg:id="find_all" dlg:tab-index="1" dlg:left="4" dlg:top="4" dlg:width="55" dlg:height="20" dlg:value="Tout rechercher">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:SearchAll" script:language="UNO"/>
+  </dlg:button>
+  <dlg:button dlg:id="find_prev" dlg:tab-index="2" dlg:left="59" dlg:top="4" dlg:width="79" dlg:height="20" dlg:value="Rechercher le précédent">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:SearchPrevious" script:language="UNO"/>
+  </dlg:button>
+  <dlg:button dlg:id="find_next" dlg:tab-index="3" dlg:left="137" dlg:top="4" dlg:width="70" dlg:height="20" dlg:value="Rechercher le suivant">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:SearchNext" script:language="UNO"/>
+  </dlg:button>
+  <dlg:button dlg:id="replace" dlg:tab-index="4" dlg:left="209" dlg:top="4" dlg:width="45" dlg:height="20" dlg:value="Remplacer">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:Replace" script:language="UNO"/>
+  </dlg:button>
+  <dlg:button dlg:id="replace_all" dlg:tab-index="5" dlg:left="254" dlg:top="4" dlg:width="54" dlg:height="20" dlg:value="Tout remplacer">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:ReplaceAll" script:language="UNO"/>
+  </dlg:button>
+  <dlg:button dlg:id="close" dlg:tab-index="6" dlg:left="279" dlg:top="83" dlg:width="29" dlg:height="14" dlg:value="Fermer">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:Close" script:language="UNO"/>
+  </dlg:button>
   <dlg:checkbox dlg:id="french_quotes" dlg:tab-index="7" dlg:left="6" dlg:top="33" dlg:width="292" dlg:height="10" dlg:value="Guillemets français" dlg:checked="true"/>
   <dlg:checkbox dlg:id="non_breaking_space" dlg:tab-index="8" dlg:left="6" dlg:top="43" dlg:width="292" dlg:height="10" dlg:value="Espace insécable avant ponctuation" dlg:checked="true"/>
   <dlg:checkbox dlg:id="two_level_quotes" dlg:tab-index="9" dlg:left="6" dlg:top="53" dlg:width="292" dlg:height="10" dlg:value="Deux niveaux de guillemets" dlg:checked="true"/>
