@@ -1,5 +1,8 @@
 #include "ponctuateur.hxx"
 
+#include <com/sun/star/awt/XCheckBox.hpp>
+#include <com/sun/star/lang/EventObject.hpp>
+
 #include <array>
 
 using namespace rtl;
@@ -11,6 +14,14 @@ const std::array<Ponctuateur::Handler, 6> Ponctuateur::methods = {
     Handler{ OUString("Replace"), &Ponctuateur::handleReplace },
     Handler{ OUString("ReplaceAll"), &Ponctuateur::handleReplaceAll },
     Handler{ OUString("Close"), &Ponctuateur::handleClose },
+};
+
+const std::array<Ponctuateur::Toggle, 5> Ponctuateur::toggles = {
+    Toggle{ OUString("FrenchQuotes"), &Ponctuateur::m_bFrenchQuotes },
+    Toggle{ OUString("NonBreakingSpaces"), &Ponctuateur::m_bNonBreakingSpaces },
+    Toggle{ OUString("TwoLevelQuotes"), &Ponctuateur::m_bTwoLevelQuotes },
+    Toggle{ OUString("NarrowSpaces"), &Ponctuateur::m_bNarrowSpaces },
+    Toggle{ OUString("AutoAdvance"), &Ponctuateur::m_bAutoAdvance },
 };
 
 void Ponctuateur::handleSearchAll(const css::uno::Reference<css::awt::XDialog>& xDialog)
@@ -57,6 +68,35 @@ sal_Bool Ponctuateur::callHandlerMethod(const css::uno::Reference<css::awt::XDia
         if (sMethodName == it.sMethodName)
         {
             (this->*it.pMethod)(xDialog);
+            return true;
+        }
+    }
+
+    for (const auto& it : toggles)
+    {
+        if (sMethodName == it.sMethodName)
+        {
+            css::lang::EventObject event;
+
+            if (!(eventObject >>= event))
+                return false;
+
+            css::uno::Reference<css::awt::XCheckBox> xCheckBoxModel(event.Source,
+                                                                    css::uno::UNO_QUERY);
+
+            if (!xCheckBoxModel.is())
+                return false;
+
+            switch (xCheckBoxModel->getState())
+            {
+                case 0:
+                    this->*it.pMember = false;
+                    break;
+                case 1:
+                    this->*it.pMember = true;
+                    break;
+            }
+
             return true;
         }
     }

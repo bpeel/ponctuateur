@@ -21,10 +21,20 @@
   <dlg:button dlg:id="close" dlg:tab-index="6" dlg:left="279" dlg:top="83" dlg:width="29" dlg:height="14" dlg:value="Fermer">
    <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:Close" script:language="UNO"/>
   </dlg:button>
-  <dlg:checkbox dlg:id="french_quotes" dlg:tab-index="7" dlg:left="6" dlg:top="33" dlg:width="292" dlg:height="10" dlg:value="Guillemets français" dlg:checked="true"/>
-  <dlg:checkbox dlg:id="non_breaking_space" dlg:tab-index="8" dlg:left="6" dlg:top="43" dlg:width="292" dlg:height="10" dlg:value="Espace insécable avant ponctuation" dlg:checked="true"/>
-  <dlg:checkbox dlg:id="two_level_quotes" dlg:tab-index="9" dlg:left="6" dlg:top="53" dlg:width="292" dlg:height="10" dlg:value="Deux niveaux de guillemets" dlg:checked="true"/>
-  <dlg:checkbox dlg:id="narrow_spaces" dlg:tab-index="10" dlg:left="6" dlg:top="63" dlg:width="292" dlg:height="10" dlg:value="Espaces fines" dlg:checked="true"/>
-  <dlg:checkbox dlg:id="auto_advance" dlg:tab-index="11" dlg:left="6" dlg:top="73" dlg:width="292" dlg:height="10" dlg:value="Avancer automatiquement après replacement" dlg:checked="true"/>
+  <dlg:checkbox dlg:id="french_quotes" dlg:tab-index="7" dlg:left="6" dlg:top="33" dlg:width="292" dlg:height="10" dlg:value="Guillemets français" dlg:checked="true">
+   <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:FrenchQuotes" script:language="UNO"/>
+  </dlg:checkbox>
+  <dlg:checkbox dlg:id="non_breaking_space" dlg:tab-index="8" dlg:left="6" dlg:top="43" dlg:width="292" dlg:height="10" dlg:value="Espace insécable avant ponctuation" dlg:checked="true">
+   <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:NonBreakingSpaces" script:language="UNO"/>
+  </dlg:checkbox>
+  <dlg:checkbox dlg:id="two_level_quotes" dlg:tab-index="9" dlg:left="6" dlg:top="53" dlg:width="292" dlg:height="10" dlg:value="Deux niveaux de guillemets" dlg:checked="true">
+   <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:TwoLevelQuotes" script:language="UNO"/>
+  </dlg:checkbox>
+  <dlg:checkbox dlg:id="narrow_spaces" dlg:tab-index="10" dlg:left="6" dlg:top="63" dlg:width="292" dlg:height="10" dlg:value="Espaces fines" dlg:checked="true">
+   <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:NarrowSpaces" script:language="UNO"/>
+  </dlg:checkbox>
+  <dlg:checkbox dlg:id="auto_advance" dlg:tab-index="11" dlg:left="6" dlg:top="73" dlg:width="292" dlg:height="10" dlg:value="Avancer automatiquement après replacement" dlg:checked="true">
+   <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:AutoAdvance" script:language="UNO"/>
+  </dlg:checkbox>
  </dlg:bulletinboard>
 </dlg:window>

@@ -11,6 +11,12 @@ public:
                                const rtl::OUString& sMethodName) override;
 
 private:
+    bool m_bFrenchQuotes = true;
+    bool m_bNonBreakingSpaces = true;
+    bool m_bTwoLevelQuotes = true;
+    bool m_bNarrowSpaces = true;
+    bool m_bAutoAdvance = true;
+
     void handleClose(const css::uno::Reference<css::awt::XDialog>& xDialog);
     void handleSearchAll(const css::uno::Reference<css::awt::XDialog>& xDialog);
     void handleSearchPrevious(const css::uno::Reference<css::awt::XDialog>& xDialog);
@@ -25,4 +31,12 @@ private:
     };
 
     static const std::array<Handler, 6> methods;
+
+    struct Toggle
+    {
+        rtl::OUString sMethodName;
+        bool Ponctuateur::*pMember;
+    };
+
+    static const std::array<Toggle, 5> toggles;
 };
