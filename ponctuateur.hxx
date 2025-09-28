@@ -1,7 +1,10 @@
 #include <cppuhelper/implbase1.hxx>
 #include <rtl/ustring.hxx>
 #include <com/sun/star/awt/XDialogEventHandler.hpp>
-#include <com/sun/star/text/XTextDocument.hpp>
+
+namespace com::sun::star::text { class XTextDocument; }
+namespace com::sun::star::frame { class XController; }
+namespace com::sun::star::view { class XSelectionSupplier; }
 
 class Ponctuateur : public cppu::WeakImplHelper1<css::awt::XDialogEventHandler>
 {
@@ -14,6 +17,8 @@ public:
 
 private:
     css::uno::Reference<css::text::XTextDocument> m_xTextDocument;
+    css::uno::Reference<css::frame::XController> m_xController;
+    css::uno::Reference<css::view::XSelectionSupplier> m_xSelSupplier;
     bool m_bFrenchQuotes = true;
     bool m_bNonBreakingSpaces = true;
     bool m_bTwoLevelQuotes = true;

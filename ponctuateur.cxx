@@ -3,6 +3,7 @@
 #include <com/sun/star/awt/XCheckBox.hpp>
 #include <com/sun/star/lang/EventObject.hpp>
 #include <com/sun/star/text/XText.hpp>
+#include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 
 #include <array>
@@ -12,6 +13,15 @@ using namespace rtl;
 Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument)
     : m_xTextDocument(xTextDocument)
 {
+    if (!m_xTextDocument.is())
+        return;
+
+    m_xController = m_xTextDocument->getCurrentController();
+
+    if (!m_xController.is())
+        return;
+
+    m_xSelSupplier.set(m_xController, css::uno::UNO_QUERY);
 }
 
 const std::array<Ponctuateur::Handler, 6> Ponctuateur::methods = {

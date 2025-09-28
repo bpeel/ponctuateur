@@ -12,6 +12,7 @@
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 #include <com/sun/star/uno/Reference.hxx>
 #include <com/sun/star/frame/theDesktop.hpp>
+#include <com/sun/star/text/XTextDocument.hpp>
 
 #include "ponctuateur.hxx"
 
