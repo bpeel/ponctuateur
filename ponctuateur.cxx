@@ -24,6 +24,14 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
     m_xSelSupplier.set(m_xController, css::uno::UNO_QUERY);
 }
 
+css::uno::Reference<Ponctuateur>
+Ponctuateur::create(const css::uno::Reference<css::text::XTextDocument>& xTextDocument)
+{
+    css::uno::Reference<Ponctuateur> xPonctuateur(new Ponctuateur(xTextDocument));
+
+    return xPonctuateur;
+}
+
 const std::array<Ponctuateur::Handler, 6> Ponctuateur::methods = {
     Handler{ OUString("SearchAll"), &Ponctuateur::handleSearchAll },
     Handler{ OUString("SearchPrevious"), &Ponctuateur::handleSearchPrevious },

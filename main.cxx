@@ -83,7 +83,7 @@ int main()
         return 1;
     }
 
-    css::uno::Reference<Ponctuateur> xPonctuateur(new Ponctuateur(xTextDocument));
+    css::uno::Reference<Ponctuateur> xPonctuateur = Ponctuateur::create(xTextDocument);
 
     css::uno::Reference<css::awt::XDialogProvider2> xDialogProvider
         = css::awt::DialogProvider2::create(xContext);

@@ -9,13 +9,17 @@ namespace com::sun::star::view { class XSelectionSupplier; }
 class Ponctuateur : public cppu::WeakImplHelper1<css::awt::XDialogEventHandler>
 {
 public:
-    Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
+    static css::uno::Reference<Ponctuateur>
+    create(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
+
     css::uno::Sequence<rtl::OUString> getSupportedMethodNames() override;
     sal_Bool callHandlerMethod(const css::uno::Reference<css::awt::XDialog>& xDialog,
                                const css::uno::Any& eventObject,
                                const rtl::OUString& sMethodName) override;
 
 private:
+    Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
+
     css::uno::Reference<css::text::XTextDocument> m_xTextDocument;
     css::uno::Reference<css::frame::XController> m_xController;
     css::uno::Reference<css::view::XSelectionSupplier> m_xSelSupplier;
