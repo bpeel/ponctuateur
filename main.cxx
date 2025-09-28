@@ -11,6 +11,7 @@
 #include <com/sun/star/awt/DialogProvider2.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 #include <com/sun/star/uno/Reference.hxx>
+#include <com/sun/star/frame/theDesktop.hpp>
 
 #include "ponctuateur.hxx"
 
@@ -51,8 +52,28 @@ int main()
     }
 
     css::uno::Reference<css::lang::XMultiComponentFactory> xMCF = xContext->getServiceManager();
-    css::uno::Reference<css::awt::XDialogProvider2> xDialogProvider
-        = css::awt::DialogProvider2::create(xContext);
+
+    css::uno::Reference<css::frame::XDesktop2> xDesktop = css::frame::theDesktop::get(xContext);
+
+    css::uno::Reference<css::frame::XFrame> xFrame(xDesktop->getCurrentFrame(),
+                                                   css::uno::UNO_QUERY);
+
+    if (!xFrame.is())
+    {
+        std::cerr << "no current frame" << std::endl;
+        return 1;
+    }
+
+    css::uno::Reference<css::frame::XController> xController = xFrame->getController();
+
+    css::uno::Reference<css::text::XTextDocument> xTextDocument(xController->getModel(),
+                                                                css::uno::UNO_QUERY);
+
+    if (!xTextDocument.is())
+    {
+        std::cerr << "couldn’t get text document" << std::endl;
+        return 1;
+    }
 
     OUString sDialogUrl = getDialogUrl();
     if (sDialogUrl.isEmpty())
@@ -61,8 +82,10 @@ int main()
         return 1;
     }
 
-    css::uno::Reference<Ponctuateur> xPonctuateur(new Ponctuateur());
+    css::uno::Reference<Ponctuateur> xPonctuateur(new Ponctuateur(xTextDocument));
 
+    css::uno::Reference<css::awt::XDialogProvider2> xDialogProvider
+        = css::awt::DialogProvider2::create(xContext);
     css::uno::Reference<css::awt::XDialog> xDialog;
 
     try

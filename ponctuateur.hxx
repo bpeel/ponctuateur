@@ -1,16 +1,19 @@
 #include <cppuhelper/implbase1.hxx>
 #include <rtl/ustring.hxx>
 #include <com/sun/star/awt/XDialogEventHandler.hpp>
+#include <com/sun/star/text/XTextDocument.hpp>
 
 class Ponctuateur : public cppu::WeakImplHelper1<css::awt::XDialogEventHandler>
 {
 public:
+    Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
     css::uno::Sequence<rtl::OUString> getSupportedMethodNames() override;
     sal_Bool callHandlerMethod(const css::uno::Reference<css::awt::XDialog>& xDialog,
                                const css::uno::Any& eventObject,
                                const rtl::OUString& sMethodName) override;
 
 private:
+    css::uno::Reference<css::text::XTextDocument> m_xTextDocument;
     bool m_bFrenchQuotes = true;
     bool m_bNonBreakingSpaces = true;
     bool m_bTwoLevelQuotes = true;
