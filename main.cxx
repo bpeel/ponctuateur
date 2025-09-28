@@ -10,6 +10,8 @@
 #include <rtl/ustrbuf.hxx>
 #include <osl/file.hxx>
 #include <com/sun/star/awt/DialogProvider2.hpp>
+#include <com/sun/star/bridge/UnoUrlResolver.hpp>
+#include <com/sun/star/bridge/XUnoUrlResolver.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 #include <com/sun/star/uno/Reference.hxx>
 #include <com/sun/star/frame/theDesktop.hpp>
@@ -47,6 +49,43 @@ OUString getDialogUrl()
     else
         return url + "/ponctuateur.xdl";
 }
+
+css::uno::Reference<css::uno::XComponentContext> connectToDebugInstance()
+{
+    if (const char* oo_sdk = getenv("OO_SDK_URE_LIB_DIR"))
+    {
+        OUString url = fileUrlFromUtf8(oo_sdk);
+
+        if (!url.isEmpty())
+            Bootstrap::set(OUString("URE_BOOTSTRAP"), url + "/fundamentalrc");
+    }
+
+    // create default local component context
+    css::uno::Reference<css::uno::XComponentContext> xLocalContext(
+        cppu::defaultBootstrap_InitialComponentContext());
+    if (!xLocalContext.is())
+        throw cppu::BootstrapException(OUString("no local component context!"));
+
+    // create a URL resolver
+    css::uno::Reference<css::bridge::XUnoUrlResolver> xUrlResolver(
+        css::bridge::UnoUrlResolver::create(xLocalContext));
+
+    OUStringBuffer sConnectString;
+    sConnectString.append("uno:pipe,name=")
+        .appendAscii(getlogin())
+        .append(";urp;StarOffice.ComponentContext");
+
+    // try to connect to office
+    try
+    {
+        return css::uno::Reference<css::uno::XComponentContext>(
+            xUrlResolver->resolve(sConnectString.makeStringAndClear()), css::uno::UNO_QUERY_THROW);
+    }
+    catch (const css::uno::Exception&)
+    {
+        throw cppu::BootstrapException(OUString("connection failed"));
+    }
+}
 }
 
 int main()
@@ -55,7 +94,7 @@ int main()
 
     try
     {
-        xContext = cppu::bootstrap();
+        xContext = connectToDebugInstance();
     }
     catch (cppu::BootstrapException& e)
     {
