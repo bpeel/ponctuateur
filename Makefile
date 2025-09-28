@@ -17,6 +17,8 @@ PONCTUATEUR_CFLAGS=$(CC_FLAGS) -std=c++20 $(CC_INCLUDES) $(CC_DEFINES) \
 
 ponctuateur.o : ponctuateur.hxx
 
+main.o : ponctuateur.hxx
+
 ponctuateur : main.o ponctuateur.o
 	$(LINK) $(EXE_LINK_FLAGS) $(LINK_LIBS) -o $@ $^ \
 	$(CPPUHELPERLIB) $(CPPULIB) $(SALHELPERLIB) $(SALLIB) $(STDC++LIB)
