@@ -2,9 +2,18 @@
 #include <rtl/ustring.hxx>
 #include <com/sun/star/awt/XDialogEventHandler.hpp>
 
-namespace com::sun::star::text { class XTextDocument; }
-namespace com::sun::star::frame { class XController; }
-namespace com::sun::star::view { class XSelectionSupplier; }
+namespace com::sun::star::text
+{
+class XTextDocument;
+}
+namespace com::sun::star::frame
+{
+class XController;
+}
+namespace com::sun::star::view
+{
+class XSelectionSupplier;
+}
 
 class Ponctuateur : public cppu::WeakImplHelper1<css::awt::XDialogEventHandler>
 {
@@ -47,7 +56,7 @@ private:
     struct Toggle
     {
         rtl::OUString sMethodName;
-        bool Ponctuateur::*pMember;
+        bool Ponctuateur::* pMember;
     };
 
     static const std::array<Toggle, 5> toggles;
