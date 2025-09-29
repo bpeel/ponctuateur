@@ -14,6 +14,11 @@ namespace com::sun::star::view
 {
 class XSelectionSupplier;
 }
+namespace com::sun::star::util
+{
+class XSearchable;
+class XSearchDescriptor;
+}
 
 class Ponctuateur : public cppu::WeakImplHelper1<css::awt::XDialogEventHandler>
 {
@@ -32,6 +37,8 @@ private:
     css::uno::Reference<css::text::XTextDocument> m_xTextDocument;
     css::uno::Reference<css::frame::XController> m_xController;
     css::uno::Reference<css::view::XSelectionSupplier> m_xSelSupplier;
+    css::uno::Reference<css::util::XSearchable> m_xSearchable;
+    css::uno::Reference<css::util::XSearchDescriptor> m_xSearchDescriptor;
     bool m_bFrenchQuotes = true;
     bool m_bNonBreakingSpaces = true;
     bool m_bTwoLevelQuotes = true;

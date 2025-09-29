@@ -2,8 +2,11 @@
 
 #include <com/sun/star/awt/XCheckBox.hpp>
 #include <com/sun/star/lang/EventObject.hpp>
+#include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
+#include <com/sun/star/util/XSearchable.hpp>
+#include <com/sun/star/util/XSearchDescriptor.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 
 #include <array>
@@ -22,6 +25,21 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
         return;
 
     m_xSelSupplier.set(m_xController, css::uno::UNO_QUERY);
+
+    if (!m_xSelSupplier.is())
+        return;
+
+    m_xSearchable.set(m_xTextDocument, css::uno::UNO_QUERY);
+
+    if (!m_xSearchable.is())
+        return;
+
+    m_xSearchDescriptor = m_xSearchable->createSearchDescriptor();
+
+    if (!m_xSearchDescriptor.is())
+        return;
+
+    m_xSearchDescriptor->setSearchString("test");
 }
 
 css::uno::Reference<Ponctuateur>
@@ -59,6 +77,34 @@ void Ponctuateur::handleSearchPrevious(const css::uno::Reference<css::awt::XDial
 
 void Ponctuateur::handleSearchNext(const css::uno::Reference<css::awt::XDialog>& xDialog)
 {
+    if (!m_xSearchDescriptor.is())
+        return;
+
+    css::uno::Any any = m_xSelSupplier->getSelection();
+    css::uno::Reference<css::container::XIndexAccess> xIndexAccess;
+    if (!(any >>= xIndexAccess))
+        return;
+
+    sal_Int32 nIndexCount = xIndexAccess->getCount();
+
+    if (nIndexCount <= 0)
+        return;
+
+    any = xIndexAccess->getByIndex(nIndexCount - 1);
+
+    css::uno::Reference<css::text::XTextRange> xLastSelection;
+    if (!(any >>= xLastSelection))
+        return;
+
+    css::uno::Reference<css::uno::XInterface> xNextPos
+        = m_xSearchable->findNext(xLastSelection->getEnd(), m_xSearchDescriptor);
+    css::uno::Reference<css::text::XTextRange> xRange(xNextPos, css::uno::UNO_QUERY);
+
+    if (!xRange.is())
+        return;
+
+    any <<= xRange;
+    m_xSelSupplier->select(any);
 }
 
 void Ponctuateur::handleReplace(const css::uno::Reference<css::awt::XDialog>& xDialog)
