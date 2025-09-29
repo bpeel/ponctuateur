@@ -2,9 +2,12 @@
 #include <rtl/ustring.hxx>
 #include <com/sun/star/awt/XDialogEventHandler.hpp>
 
+#include <optional>
+
 namespace com::sun::star::text
 {
 class XTextDocument;
+class XTextRange;
 }
 namespace com::sun::star::frame
 {
@@ -34,6 +37,12 @@ public:
 private:
     Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
 
+    struct Replacement
+    {
+        css::uno::Reference<css::text::XTextRange> xRange;
+        rtl::OUString sText;
+    };
+
     css::uno::Reference<css::text::XTextDocument> m_xTextDocument;
     css::uno::Reference<css::frame::XController> m_xController;
     css::uno::Reference<css::view::XSelectionSupplier> m_xSelSupplier;
@@ -44,6 +53,7 @@ private:
     bool m_bTwoLevelQuotes = true;
     bool m_bNarrowSpaces = true;
     bool m_bAutoAdvance = true;
+    std::optional<Replacement> m_replacement;
 
     void handleClose(const css::uno::Reference<css::awt::XDialog>& xDialog);
     void handleSearchAll(const css::uno::Reference<css::awt::XDialog>& xDialog);
@@ -67,4 +77,13 @@ private:
     };
 
     static const std::array<Toggle, 5> toggles;
+
+    void resetReplacement();
+    void doReplacement();
+    css::uno::Reference<css::text::XTextRange> cursorEndPos() const;
+    void searchNextFromPoint(const css::uno::Reference<css::text::XTextRange>& xSearchStart);
+    css::uno::Reference<css::text::XTextRange>
+    searchNext(const css::uno::Reference<css::text::XTextRange>& searchStart) const;
+    rtl::OUString getReplacement(const rtl::OUString& str) const;
+    inline sal_Unicode narrowSpace() const;
 };

@@ -5,6 +5,7 @@
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
+#include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/util/XSearchable.hpp>
 #include <com/sun/star/util/XSearchDescriptor.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
@@ -12,6 +13,16 @@
 #include <array>
 
 using namespace rtl;
+
+namespace
+{
+constexpr sal_Unicode CHAR_NARROW_SPACE = u'\u202f';
+constexpr sal_Unicode CHAR_NON_BREAKING_SPACE = u'\u00a0';
+constexpr sal_Unicode CHAR_FRENCH_QUOTE_START = u'\u00ab';
+constexpr sal_Unicode CHAR_FRENCH_QUOTE_END = u'\u00bb';
+constexpr sal_Unicode CHAR_ENGLISH_QUOTE_START = u'\u201c';
+constexpr sal_Unicode CHAR_ENGLISH_QUOTE_END = u'\u201d';
+}
 
 Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument)
     : m_xTextDocument(xTextDocument)
@@ -39,7 +50,17 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
     if (!m_xSearchDescriptor.is())
         return;
 
-    m_xSearchDescriptor->setSearchString("test");
+    static const char16_t searchString[] = u"\\s*["
+                                           "\u00ab" // «
+                                           "\u201c" // “
+                                           "\"]\\s*|\\s*["
+                                           "\u00bb" // »
+                                           "\u201d" // ”
+                                           "\"?:;!]";
+
+    m_xSearchDescriptor->setSearchString(OUString(
+        reinterpret_cast<const sal_Unicode*>(&searchString[0]), std::size(searchString) - 1));
+    m_xSearchDescriptor->setPropertyValue("SearchRegularExpression", css::uno::Any(true));
 }
 
 css::uno::Reference<Ponctuateur>
@@ -69,50 +90,52 @@ const std::array<Ponctuateur::Toggle, 5> Ponctuateur::toggles = {
 
 void Ponctuateur::handleSearchAll(const css::uno::Reference<css::awt::XDialog>& xDialog)
 {
+    if (!m_xTextDocument.is())
+        return;
+
+    css::uno::Reference<css::text::XText> xText = m_xTextDocument->getText();
+
+    if (!xText.is())
+        return;
+
+    searchNextFromPoint(xText->getStart());
 }
 
-void Ponctuateur::handleSearchPrevious(const css::uno::Reference<css::awt::XDialog>& xDialog)
-{
-}
+void Ponctuateur::handleSearchPrevious(const css::uno::Reference<css::awt::XDialog>& xDialog) {}
 
 void Ponctuateur::handleSearchNext(const css::uno::Reference<css::awt::XDialog>& xDialog)
 {
-    if (!m_xSearchDescriptor.is())
+    css::uno::Reference<css::text::XTextRange> xSearchStart = cursorEndPos();
+
+    if (!xSearchStart.is())
+    {
+        resetReplacement();
         return;
+    }
 
-    css::uno::Any any = m_xSelSupplier->getSelection();
-    css::uno::Reference<css::container::XIndexAccess> xIndexAccess;
-    if (!(any >>= xIndexAccess))
-        return;
-
-    sal_Int32 nIndexCount = xIndexAccess->getCount();
-
-    if (nIndexCount <= 0)
-        return;
-
-    any = xIndexAccess->getByIndex(nIndexCount - 1);
-
-    css::uno::Reference<css::text::XTextRange> xLastSelection;
-    if (!(any >>= xLastSelection))
-        return;
-
-    css::uno::Reference<css::uno::XInterface> xNextPos
-        = m_xSearchable->findNext(xLastSelection->getEnd(), m_xSearchDescriptor);
-    css::uno::Reference<css::text::XTextRange> xRange(xNextPos, css::uno::UNO_QUERY);
-
-    if (!xRange.is())
-        return;
-
-    any <<= xRange;
-    m_xSelSupplier->select(any);
+    searchNextFromPoint(xSearchStart);
 }
 
 void Ponctuateur::handleReplace(const css::uno::Reference<css::awt::XDialog>& xDialog)
 {
+    if (!m_replacement)
+        return;
+
+    doReplacement();
+
+    if (m_bAutoAdvance)
+        handleSearchNext(xDialog);
+    else
+        resetReplacement();
 }
 
 void Ponctuateur::handleReplaceAll(const css::uno::Reference<css::awt::XDialog>& xDialog)
 {
+    while (m_replacement)
+    {
+        doReplacement();
+        handleSearchNext(xDialog);
+    }
 }
 
 void Ponctuateur::handleClose(const css::uno::Reference<css::awt::XDialog>& xDialog)
@@ -166,11 +189,129 @@ sal_Bool Ponctuateur::callHandlerMethod(const css::uno::Reference<css::awt::XDia
                 case 1:
                     this->*it.pMember = true;
                     break;
+                default:
+                    return true;
             }
+
+            resetReplacement();
 
             return true;
         }
     }
 
     return false;
+}
+
+void Ponctuateur::resetReplacement()
+{
+    m_replacement.reset();
+}
+
+void Ponctuateur::doReplacement()
+{
+    assert(m_replacement);
+
+    m_replacement->xRange->setString(m_replacement->sText);
+}
+
+css::uno::Reference<css::text::XTextRange> Ponctuateur::cursorEndPos() const
+{
+    css::uno::Reference<css::text::XTextRange> xRange;
+
+    if (!m_xSearchDescriptor.is())
+        return xRange;
+
+    css::uno::Any any = m_xSelSupplier->getSelection();
+    css::uno::Reference<css::container::XIndexAccess> xIndexAccess;
+    if (!(any >>= xIndexAccess))
+        return xRange;
+
+    sal_Int32 nIndexCount = xIndexAccess->getCount();
+
+    if (nIndexCount <= 0)
+        return xRange;
+
+    any = xIndexAccess->getByIndex(nIndexCount - 1);
+
+    css::uno::Reference<css::text::XTextRange> xLastSelection;
+    if (!(any >>= xLastSelection))
+        return xRange;
+
+    return xLastSelection->getEnd();
+}
+
+void
+Ponctuateur::searchNextFromPoint(const css::uno::Reference<css::text::XTextRange>& xSearchStart)
+{
+    css::uno::Reference<css::text::XTextRange> xPos(xSearchStart);
+
+    while (true)
+    {
+        css::uno::Reference<css::text::XTextRange> xRange = searchNext(xPos);
+
+        if (!xRange.is())
+        {
+            resetReplacement();
+            break;
+        }
+
+        OUString sOriginal = xRange->getString();
+        OUString sReplacement = getReplacement(sOriginal);
+
+        if (sReplacement == sOriginal)
+        {
+            xPos = xRange->getEnd();
+            continue;
+        }
+
+        m_replacement = Replacement {
+            xRange,
+            sReplacement
+        };
+
+        m_xSelSupplier->select(css::uno::Any(xRange));
+
+        break;
+    }
+}
+
+css::uno::Reference<css::text::XTextRange>
+Ponctuateur::searchNext(const css::uno::Reference<css::text::XTextRange>& searchStart) const
+{
+    if (!m_xSearchable.is())
+        return css::uno::Reference<css::text::XTextRange>();
+
+    css::uno::Reference<css::uno::XInterface> xNextPos
+        = m_xSearchable->findNext(searchStart, m_xSearchDescriptor);
+    return css::uno::Reference<css::text::XTextRange>(xNextPos, css::uno::UNO_QUERY);
+}
+
+inline sal_Unicode Ponctuateur::narrowSpace() const
+{
+    return m_bNarrowSpaces ? CHAR_NARROW_SPACE : CHAR_NON_BREAKING_SPACE;
+}
+
+OUString Ponctuateur::getReplacement(const OUString& s) const
+{
+    for (sal_Int32 i = 0; i < s.getLength(); i++)
+    {
+        switch (s[i])
+        {
+            case u'"':
+            case CHAR_ENGLISH_QUOTE_START:
+            case CHAR_FRENCH_QUOTE_START:
+                return OUString(CHAR_FRENCH_QUOTE_START) + OUString(narrowSpace());
+            case CHAR_ENGLISH_QUOTE_END:
+            case CHAR_FRENCH_QUOTE_END:
+                return OUString(narrowSpace()) + OUString(CHAR_FRENCH_QUOTE_END);
+            case '!':
+            case '?':
+            case ';':
+                return OUString(narrowSpace()) + OUString(s[i]);
+            case ':':
+                return OUString(CHAR_NON_BREAKING_SPACE) + OUString(s[i]);
+        }
+    }
+
+    return s;
 }
