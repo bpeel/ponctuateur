@@ -1,6 +1,7 @@
 #include <iostream>
 #include <unistd.h>
 #include <vector>
+#include <osl/file.hxx>
 
 #include <sal/config.h>
 
@@ -20,6 +21,16 @@ using namespace rtl;
 
 namespace
 {
+OUString fileUrlFromUtf8(const char* s)
+{
+    OUString path = OUString::fromUtf8(OString(s, strlen(s))), url;
+
+    if (osl::FileBase::getFileURLFromSystemPath(path, url) != osl::FileBase::E_None)
+        return OUString();
+
+    return url;
+}
+
 OUString getDialogUrl()
 {
     std::vector<char> cwd(4);
@@ -29,12 +40,12 @@ OUString getDialogUrl()
            && errno == ERANGE)
         cwd.reserve(cwd.capacity() * 2);
 
-    OUStringBuffer ret;
+    OUString url = fileUrlFromUtf8(cwd_path);
 
-    if (cwd_path)
-        ret.append("file://").appendAscii(cwd_path).append("/ponctuateur.xdl");
-
-    return ret.makeStringAndClear();
+    if (url.isEmpty())
+        return url;
+    else
+        return url + "/ponctuateur.xdl";
 }
 }
 
