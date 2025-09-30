@@ -44,6 +44,8 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
     if (!m_xSelSupplier.is())
         return;
 
+    m_xSelSupplier->addSelectionChangeListener(this);
+
     m_xSearchable.set(m_xTextDocument, css::uno::UNO_QUERY);
 
     if (!m_xSearchable.is())
@@ -268,12 +270,12 @@ Ponctuateur::searchNextFromPoint(const css::uno::Reference<css::text::XTextRange
             continue;
         }
 
+        m_xSelSupplier->select(css::uno::Any(xRange));
+
         m_replacement = Replacement {
             xRange,
             sReplacement
         };
-
-        m_xSelSupplier->select(css::uno::Any(xRange));
 
         break;
     }
@@ -334,7 +336,12 @@ void Ponctuateur::dropReferences()
         m_xController.clear();
     }
 
-    m_xSelSupplier.clear();
+    if (m_xSelSupplier.is())
+    {
+        m_xSelSupplier->removeSelectionChangeListener(this);
+        m_xSelSupplier.clear();
+    }
+
     m_xSearchable.clear();
     m_xSearchDescriptor.clear();
 }
@@ -342,6 +349,11 @@ void Ponctuateur::dropReferences()
 void Ponctuateur::disposing(const css::lang::EventObject& source)
 {
     dropReferences();
+}
+
+void Ponctuateur::selectionChanged(const css::lang::EventObject& event)
+{
+    resetReplacement();
 }
 
 Ponctuateur::~Ponctuateur()
