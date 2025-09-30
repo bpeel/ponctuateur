@@ -30,10 +30,14 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
     if (!m_xTextDocument.is())
         return;
 
+    m_xTextDocument->addEventListener(this);
+
     m_xController = m_xTextDocument->getCurrentController();
 
     if (!m_xController.is())
         return;
+
+    m_xController->addEventListener(this);
 
     m_xSelSupplier.set(m_xController, css::uno::UNO_QUERY);
 
@@ -314,4 +318,33 @@ OUString Ponctuateur::getReplacement(const OUString& s) const
     }
 
     return s;
+}
+
+void Ponctuateur::dropReferences()
+{
+    if (m_xTextDocument.is())
+    {
+        m_xTextDocument->removeEventListener(this);
+        m_xTextDocument.clear();
+    }
+
+    if (m_xController.is())
+    {
+        m_xController->removeEventListener(this);
+        m_xController.clear();
+    }
+
+    m_xSelSupplier.clear();
+    m_xSearchable.clear();
+    m_xSearchDescriptor.clear();
+}
+
+void Ponctuateur::disposing(const css::lang::EventObject& source)
+{
+    dropReferences();
+}
+
+Ponctuateur::~Ponctuateur()
+{
+    dropReferences();
 }

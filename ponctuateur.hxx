@@ -1,6 +1,7 @@
-#include <cppuhelper/implbase1.hxx>
+#include <cppuhelper/implbase2.hxx>
 #include <rtl/ustring.hxx>
 #include <com/sun/star/awt/XDialogEventHandler.hpp>
+#include <com/sun/star/lang/XEventListener.hpp>
 
 #include <optional>
 
@@ -23,7 +24,8 @@ class XSearchable;
 class XSearchDescriptor;
 }
 
-class Ponctuateur : public cppu::WeakImplHelper1<css::awt::XDialogEventHandler>
+class Ponctuateur
+    : public cppu::WeakImplHelper2<css::awt::XDialogEventHandler, css::lang::XEventListener>
 {
 public:
     static css::uno::Reference<Ponctuateur>
@@ -33,6 +35,10 @@ public:
     sal_Bool callHandlerMethod(const css::uno::Reference<css::awt::XDialog>& xDialog,
                                const css::uno::Any& eventObject,
                                const rtl::OUString& sMethodName) override;
+
+    void disposing(const css::lang::EventObject& source) override;
+
+    ~Ponctuateur() override;
 
 private:
     Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
@@ -86,4 +92,5 @@ private:
     searchNext(const css::uno::Reference<css::text::XTextRange>& searchStart) const;
     rtl::OUString getReplacement(const rtl::OUString& str) const;
     inline sal_Unicode narrowSpace() const;
+    void dropReferences();
 };
