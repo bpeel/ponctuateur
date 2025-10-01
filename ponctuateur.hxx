@@ -57,6 +57,7 @@ private:
     css::uno::Reference<css::view::XSelectionSupplier> m_xSelSupplier;
     css::uno::Reference<css::util::XSearchable> m_xSearchable;
     css::uno::Reference<css::util::XSearchDescriptor> m_xSearchDescriptor;
+    css::uno::Reference<css::util::XSearchDescriptor> m_xQuoteSearchDescriptor;
     bool m_bFrenchQuotes = true;
     bool m_bNonBreakingSpaces = true;
     bool m_bTwoLevelQuotes = true;
@@ -93,7 +94,12 @@ private:
     void searchNextFromPoint(const css::uno::Reference<css::text::XTextRange>& xSearchStart);
     css::uno::Reference<css::text::XTextRange>
     searchNext(const css::uno::Reference<css::text::XTextRange>& searchStart) const;
-    rtl::OUString getReplacement(const rtl::OUString& str) const;
+    rtl::OUString getReplacement(const css::uno::Reference<css::text::XTextRange>& xRange) const;
     inline sal_Unicode narrowSpace() const;
+    inline rtl::OUString outerQuoteStart() const;
+    inline rtl::OUString outerQuoteEnd() const;
+    inline rtl::OUString innerQuoteStart() const;
+    inline rtl::OUString innerQuoteEnd() const;
+    int getQuoteLevel(const css::uno::Reference<css::text::XTextRange>& xEnd) const;
     void dropReferences();
 };

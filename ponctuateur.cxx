@@ -6,6 +6,7 @@
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/text/XTextRange.hpp>
+#include <com/sun/star/text/XTextRangeCompare.hpp>
 #include <com/sun/star/util/XSearchable.hpp>
 #include <com/sun/star/util/XSearchDescriptor.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
@@ -67,6 +68,24 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
     m_xSearchDescriptor->setSearchString(OUString(
         reinterpret_cast<const sal_Unicode*>(&searchString[0]), std::size(searchString) - 1));
     m_xSearchDescriptor->setPropertyValue("SearchRegularExpression", css::uno::Any(true));
+
+    m_xQuoteSearchDescriptor = m_xSearchable->createSearchDescriptor();
+
+    if (m_xQuoteSearchDescriptor.is())
+    {
+        static const char16_t quoteSearchString[] = u"["
+                                                    "\u00ab" // «
+                                                    "\u201c" // “
+                                                    "\u00bb" // »
+                                                    "\u201d" // ”
+                                                    "\""
+                                                    "]";
+
+        m_xQuoteSearchDescriptor->setSearchString(
+            OUString(reinterpret_cast<const sal_Unicode*>(&quoteSearchString[0]),
+                     std::size(quoteSearchString) - 1));
+        m_xQuoteSearchDescriptor->setPropertyValue("SearchRegularExpression", css::uno::Any(true));
+    }
 }
 
 css::uno::Reference<Ponctuateur>
@@ -261,10 +280,9 @@ Ponctuateur::searchNextFromPoint(const css::uno::Reference<css::text::XTextRange
             break;
         }
 
-        OUString sOriginal = xRange->getString();
-        OUString sReplacement = getReplacement(sOriginal);
+        OUString sReplacement = getReplacement(xRange);
 
-        if (sReplacement == sOriginal)
+        if (sReplacement == xRange->getString())
         {
             xPos = xRange->getEnd();
             continue;
@@ -297,29 +315,138 @@ inline sal_Unicode Ponctuateur::narrowSpace() const
     return m_bNarrowSpaces ? CHAR_NARROW_SPACE : CHAR_NON_BREAKING_SPACE;
 }
 
-OUString Ponctuateur::getReplacement(const OUString& s) const
+inline OUString Ponctuateur::outerQuoteStart() const
 {
-    for (sal_Int32 i = 0; i < s.getLength(); i++)
+    return OUString(CHAR_FRENCH_QUOTE_START) + OUString(narrowSpace());
+}
+
+inline OUString Ponctuateur::outerQuoteEnd() const
+{
+    return OUString(narrowSpace()) + OUString(CHAR_FRENCH_QUOTE_END);
+}
+
+inline OUString Ponctuateur::innerQuoteStart() const
+{
+    return m_bTwoLevelQuotes ? OUString(CHAR_ENGLISH_QUOTE_START) : outerQuoteStart();
+}
+
+inline OUString Ponctuateur::innerQuoteEnd() const
+{
+    return m_bTwoLevelQuotes ? OUString(CHAR_ENGLISH_QUOTE_END) : outerQuoteEnd();
+}
+
+int Ponctuateur::getQuoteLevel(const css::uno::Reference<css::text::XTextRange>& xEnd) const
+{
+    if (!m_xTextDocument.is() || !m_xSearchable.is() || !m_xQuoteSearchDescriptor.is())
+        return 0;
+
+    css::uno::Reference<css::text::XTextRangeCompare> xCompare(m_xTextDocument->getText(),
+                                                               css::uno::UNO_QUERY);
+
+    if (!xCompare.is())
+        return 0;
+
+    css::uno::Reference<css::container::XIndexAccess> xIndexAcces
+        = m_xSearchable->findAll(m_xQuoteSearchDescriptor);
+
+    int level = 0;
+
+    for (sal_Int32 i = 0, count = xIndexAcces->getCount(); i < count; i++)
     {
-        switch (s[i])
+        css::uno::Any any = xIndexAcces->getByIndex(i);
+        css::uno::Reference<css::text::XTextRange> xRange;
+        if (!(any >>= xRange))
+            continue;
+
+        if (xCompare->compareRegionStarts(xRange, xEnd) <= 0)
+            break;
+
+        OUString sText = xRange->getString();
+
+        if (sText.getLength() != 1)
+            continue;
+
+        switch (sText[0])
         {
-            case u'"':
             case CHAR_ENGLISH_QUOTE_START:
             case CHAR_FRENCH_QUOTE_START:
-                return OUString(CHAR_FRENCH_QUOTE_START) + OUString(narrowSpace());
+                level++;
+                break;
             case CHAR_ENGLISH_QUOTE_END:
             case CHAR_FRENCH_QUOTE_END:
-                return OUString(narrowSpace()) + OUString(CHAR_FRENCH_QUOTE_END);
-            case '!':
-            case '?':
-            case ';':
-                return OUString(narrowSpace()) + OUString(s[i]);
-            case ':':
-                return OUString(CHAR_NON_BREAKING_SPACE) + OUString(s[i]);
+                level--;
+                break;
+            case '"':
+                if (level > 0)
+                    level--;
+                else
+                    level++;
         }
     }
 
-    return s;
+    return level;
+}
+
+OUString Ponctuateur::getReplacement(const css::uno::Reference<css::text::XTextRange>& xRange) const
+{
+    OUString sOriginal = xRange->getString();
+
+    for (sal_Int32 i = 0; i < sOriginal.getLength(); i++)
+    {
+        switch (sOriginal[i])
+        {
+            case u'"':
+                if (m_bFrenchQuotes)
+                {
+                    sal_Int32 nLevel = getQuoteLevel(xRange);
+
+                    if (nLevel > 1)
+                        return innerQuoteEnd();
+                    else if (nLevel > 0)
+                        return outerQuoteEnd();
+                    else
+                        return outerQuoteStart();
+                }
+                else
+                    return sOriginal;
+            case CHAR_ENGLISH_QUOTE_START:
+            case CHAR_FRENCH_QUOTE_START:
+                if (m_bFrenchQuotes)
+                {
+                    if (m_bTwoLevelQuotes && getQuoteLevel(xRange) > 0)
+                        return innerQuoteStart();
+                    else
+                        return outerQuoteStart();
+                }
+                else
+                    return sOriginal;
+            case CHAR_ENGLISH_QUOTE_END:
+            case CHAR_FRENCH_QUOTE_END:
+                if (m_bFrenchQuotes)
+                {
+                    if (m_bTwoLevelQuotes && getQuoteLevel(xRange) > 1)
+                        return innerQuoteEnd();
+                    else
+                        return outerQuoteEnd();
+                }
+                else
+                    return sOriginal;
+            case '!':
+            case '?':
+            case ';':
+                if (m_bNonBreakingSpaces)
+                    return OUString(narrowSpace()) + OUString(sOriginal[i]);
+                else
+                    return sOriginal;
+            case ':':
+                if (m_bNonBreakingSpaces)
+                    return OUString(CHAR_NON_BREAKING_SPACE) + OUString(':');
+                else
+                    return sOriginal;
+        }
+    }
+
+    return sOriginal;
 }
 
 void Ponctuateur::dropReferences()
@@ -344,6 +471,7 @@ void Ponctuateur::dropReferences()
 
     m_xSearchable.clear();
     m_xSearchDescriptor.clear();
+    m_xQuoteSearchDescriptor.clear();
 }
 
 void Ponctuateur::disposing(const css::lang::EventObject& source)
