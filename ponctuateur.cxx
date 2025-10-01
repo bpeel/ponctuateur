@@ -126,7 +126,47 @@ void Ponctuateur::handleSearchAll(const css::uno::Reference<css::awt::XDialog>& 
     searchNextFromPoint(xText->getStart());
 }
 
-void Ponctuateur::handleSearchPrevious(const css::uno::Reference<css::awt::XDialog>& xDialog) {}
+void Ponctuateur::handleSearchPrevious(const css::uno::Reference<css::awt::XDialog>& xDialog)
+{
+    css::uno::Reference<css::text::XTextRange> xCursorStart = cursorStartPos();
+
+    if (!xCursorStart.is() || !m_xSearchable.is() || !m_xTextDocument.is())
+    {
+        resetReplacement();
+        return;
+    }
+
+    css::uno::Reference<css::text::XTextRangeCompare> xCompare(m_xTextDocument->getText(),
+                                                               css::uno::UNO_QUERY);
+
+    if (!xCompare.is())
+    {
+        resetReplacement();
+        return;
+    }
+
+    css::uno::Reference<css::text::XTextRange> xLastFoundRange;
+
+    css::uno::Reference<css::container::XIndexAccess> xIndexAccess
+        = m_xSearchable->findAll(m_xSearchDescriptor);
+
+    for (sal_Int32 i = 0, count = xIndexAccess->getCount(); i < count; i++)
+    {
+        css::uno::Any any = xIndexAccess->getByIndex(i);
+        css::uno::Reference<css::text::XTextRange> xRange;
+        if (!(any >>= xRange))
+            continue;
+
+        if (xCompare->compareRegionStarts(xRange, xCursorStart) <= 0)
+            break;
+
+        if (tryReplacement(xRange))
+            xLastFoundRange = xRange;
+    }
+
+    if (!xLastFoundRange.is())
+        resetReplacement();
+}
 
 void Ponctuateur::handleSearchNext(const css::uno::Reference<css::awt::XDialog>& xDialog)
 {
@@ -239,16 +279,28 @@ void Ponctuateur::doReplacement()
     m_replacement->xRange->setString(m_replacement->sText);
 }
 
-css::uno::Reference<css::text::XTextRange> Ponctuateur::cursorEndPos() const
+css::uno::Reference<css::container::XIndexAccess> Ponctuateur::currentSelection() const
+{
+    css::uno::Reference<css::container::XIndexAccess> xIndexAccess;
+
+    if (!m_xSearchDescriptor.is())
+        return xIndexAccess;
+
+    css::uno::Any any = m_xSelSupplier->getSelection();
+
+    if (!(any >>= xIndexAccess))
+        xIndexAccess.clear();
+
+    return xIndexAccess;
+}
+
+css::uno::Reference<css::text::XTextRange> Ponctuateur::cursorStartPos() const
 {
     css::uno::Reference<css::text::XTextRange> xRange;
 
-    if (!m_xSearchDescriptor.is())
-        return xRange;
+    css::uno::Reference<css::container::XIndexAccess> xIndexAccess = currentSelection();
 
-    css::uno::Any any = m_xSelSupplier->getSelection();
-    css::uno::Reference<css::container::XIndexAccess> xIndexAccess;
-    if (!(any >>= xIndexAccess))
+    if (!xIndexAccess.is())
         return xRange;
 
     sal_Int32 nIndexCount = xIndexAccess->getCount();
@@ -256,13 +308,53 @@ css::uno::Reference<css::text::XTextRange> Ponctuateur::cursorEndPos() const
     if (nIndexCount <= 0)
         return xRange;
 
-    any = xIndexAccess->getByIndex(nIndexCount - 1);
+    css::uno::Any any = xIndexAccess->getByIndex(0);
+
+    css::uno::Reference<css::text::XTextRange> xFirstSelection;
+    if (!(any >>= xFirstSelection))
+        return xRange;
+
+    return xFirstSelection->getStart();
+}
+
+css::uno::Reference<css::text::XTextRange> Ponctuateur::cursorEndPos() const
+{
+    css::uno::Reference<css::text::XTextRange> xRange;
+
+    css::uno::Reference<css::container::XIndexAccess> xIndexAccess = currentSelection();
+
+    if (!xIndexAccess.is())
+        return xRange;
+
+    sal_Int32 nIndexCount = xIndexAccess->getCount();
+
+    if (nIndexCount <= 0)
+        return xRange;
+
+    css::uno::Any any = xIndexAccess->getByIndex(nIndexCount - 1);
 
     css::uno::Reference<css::text::XTextRange> xLastSelection;
     if (!(any >>= xLastSelection))
         return xRange;
 
     return xLastSelection->getEnd();
+}
+
+bool Ponctuateur::tryReplacement(const css::uno::Reference<css::text::XTextRange>& xRange)
+{
+    OUString sReplacement = getReplacement(xRange);
+
+    if (sReplacement == xRange->getString())
+        return false;
+
+    m_xSelSupplier->select(css::uno::Any(xRange));
+
+    m_replacement = Replacement {
+        xRange,
+        sReplacement
+    };
+
+    return true;
 }
 
 void
@@ -280,22 +372,10 @@ Ponctuateur::searchNextFromPoint(const css::uno::Reference<css::text::XTextRange
             break;
         }
 
-        OUString sReplacement = getReplacement(xRange);
+        if (tryReplacement(xRange))
+            break;
 
-        if (sReplacement == xRange->getString())
-        {
-            xPos = xRange->getEnd();
-            continue;
-        }
-
-        m_xSelSupplier->select(css::uno::Any(xRange));
-
-        m_replacement = Replacement {
-            xRange,
-            sReplacement
-        };
-
-        break;
+        xPos = xRange->getEnd();
     }
 }
 

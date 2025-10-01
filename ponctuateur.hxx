@@ -6,6 +6,10 @@
 
 #include <optional>
 
+namespace com::sun::star::container
+{
+class XIndexAccess;
+}
 namespace com::sun::star::text
 {
 class XTextDocument;
@@ -90,7 +94,10 @@ private:
 
     void resetReplacement();
     void doReplacement();
+    css::uno::Reference<css::container::XIndexAccess> currentSelection() const;
+    css::uno::Reference<css::text::XTextRange> cursorStartPos() const;
     css::uno::Reference<css::text::XTextRange> cursorEndPos() const;
+    bool tryReplacement(const css::uno::Reference<css::text::XTextRange>& xRange);
     void searchNextFromPoint(const css::uno::Reference<css::text::XTextRange>& xSearchStart);
     css::uno::Reference<css::text::XTextRange>
     searchNext(const css::uno::Reference<css::text::XTextRange>& searchStart) const;
