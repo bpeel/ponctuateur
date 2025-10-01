@@ -57,13 +57,13 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
     if (!m_xSearchDescriptor.is())
         return;
 
-    static const char16_t searchString[] = u"["
+    static const char16_t searchString[] = u"\\s*\"\\s*|["
                                            "\u00ab" // «
                                            "\u201c" // “
-                                           "\"]\\s*|\\s*["
+                                           "]\\s*|\\s*["
                                            "\u00bb" // »
                                            "\u201d" // ”
-                                           "\"?:;!]";
+                                           "?:;!]";
 
     m_xSearchDescriptor->setSearchString(OUString(
         reinterpret_cast<const sal_Unicode*>(&searchString[0]), std::size(searchString) - 1));
@@ -401,11 +401,11 @@ OUString Ponctuateur::getReplacement(const css::uno::Reference<css::text::XTextR
                     sal_Int32 nLevel = getQuoteLevel(xRange);
 
                     if (nLevel > 1)
-                        return innerQuoteEnd();
+                        return innerQuoteEnd() + sOriginal.copy(i + 1);
                     else if (nLevel > 0)
-                        return outerQuoteEnd();
+                        return outerQuoteEnd() + sOriginal.copy(i + 1);
                     else
-                        return outerQuoteStart();
+                        return sOriginal.copy(0, i) + outerQuoteStart();
                 }
                 else
                     return sOriginal;
