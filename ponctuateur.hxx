@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+#ifndef INCLUDED_PONCTUATEUR_H
+#define INCLUDED_PONCTUATEUR_H
+
 #include <cppuhelper/implbase2.hxx>
 #include <rtl/ustring.hxx>
 #include <com/sun/star/awt/XDialogEventHandler.hpp>
@@ -126,3 +129,5 @@ private:
     int getQuoteLevel(const css::uno::Reference<css::text::XTextRange>& xEnd) const;
     void dropReferences();
 };
+
+#endif
