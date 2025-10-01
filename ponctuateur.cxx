@@ -552,6 +552,8 @@ void Ponctuateur::dropReferences()
     m_xSearchable.clear();
     m_xSearchDescriptor.clear();
     m_xQuoteSearchDescriptor.clear();
+
+    m_replacement.reset();
 }
 
 void Ponctuateur::disposing(const css::lang::EventObject& source)
