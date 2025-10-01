@@ -57,7 +57,7 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
     if (!m_xSearchDescriptor.is())
         return;
 
-    static const char16_t searchString[] = u"\\s*["
+    static const char16_t searchString[] = u"["
                                            "\u00ab" // «
                                            "\u201c" // “
                                            "\"]\\s*|\\s*["
