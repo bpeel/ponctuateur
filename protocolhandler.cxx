@@ -16,17 +16,31 @@
 
 #include "protocolhandler.hxx"
 
+#include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/uno/XComponentContext.hpp>
-
-#include <iostream>
+#include <com/sun/star/text/XTextDocument.hpp>
+#include <uk/co/busydoingnothing/ponctuateur/thePonctuateurFactory.hpp>
 
 using namespace rtl;
 
 namespace uk::co::busydoingnothing::ponctuateur
 {
 
+ProtocolHandler::ProtocolHandler(const css::uno::Reference<css::uno::XComponentContext>& xContext)
+    : m_xContext(xContext)
+{
+}
+
 void SAL_CALL ProtocolHandler::initialize(css::uno::Sequence<css::uno::Any> const& args)
 {
+    if (args.getLength() > 0)
+        args[0] >>= m_xFrame;
+}
+
+bool ProtocolHandler::canHandleUrl(const css::util::URL& url)
+{
+    return m_xFrame.is() && m_xContext.is() && url.Protocol == "uk.co.busydoingnothing.ponctuateur:"
+           && url.Path == "CreatePonctuateur";
 }
 
 css::uno::Sequence<css::uno::Reference<css::frame::XDispatch>>
@@ -48,8 +62,10 @@ css::uno::Sequence<css::uno::Reference<css::frame::XDispatch>>
 css::uno::Reference<css::frame::XDispatch> SAL_CALL ProtocolHandler::queryDispatch(
     const css::util::URL& url, const rtl::OUString& sTargetFrameName, sal_Int32 nSearchFlags)
 {
-    std::cout << "ProtocolHandler called for " << url.Complete << " with frame name " << sTargetFrameName << std::endl;
-    return css::uno::Reference<css::frame::XDispatch>();
+    if (!canHandleUrl(url))
+        return css::uno::Reference<css::frame::XDispatch>();
+
+    return this;
 }
 
 rtl::OUString SAL_CALL ProtocolHandler::getImplementationName()
@@ -73,6 +89,46 @@ css::uno::Sequence<OUString> SAL_CALL ProtocolHandler::getSupportedServiceNames(
     return getSupportedServiceNamesStatic();
 }
 
+void SAL_CALL ProtocolHandler::addStatusListener(
+    const css::uno::Reference<css::frame::XStatusListener>& xControl, const css::util::URL& aURL)
+{
+    css::frame::FeatureStateEvent aEvent;
+    aEvent.FeatureURL = aURL;
+    aEvent.Source = static_cast<css::frame::XDispatch*>(this);
+    aEvent.IsEnabled = sal_False;
+    aEvent.Requery = sal_False;
+    aEvent.State = css::uno::Any();
+
+    if (canHandleUrl(aURL))
+    {
+        css::uno::Reference<css::frame::XController> xController = m_xFrame->getController();
+
+        if (xController.is())
+        {
+            css::uno::Reference<css::text::XTextDocument> xTextDocument(xController->getModel(),
+                                                                        css::uno::UNO_QUERY);
+
+            aEvent.IsEnabled = xTextDocument.is();
+        }
+    }
+
+    xControl->statusChanged(aEvent);
+}
+
+void SAL_CALL ProtocolHandler::removeStatusListener(
+    const css::uno::Reference<css::frame::XStatusListener>& xControl, const css::util::URL& aURL)
+{
+}
+
+void SAL_CALL ProtocolHandler::dispatch(const css::util::URL& aURL,
+                                        const css::uno::Sequence<css::beans::PropertyValue>& lArgs)
+{
+    if (!canHandleUrl(aURL))
+        return;
+
+    thePonctuateurFactory::get(m_xContext)->createPonctuateur(m_xFrame);
+}
+
 OUString ProtocolHandler::getImplementationNameStatic()
 {
     return OUString("uk.co.busydoingnothing.ponctuateur.ProtocolHandler");
@@ -88,7 +144,7 @@ css::uno::Sequence<OUString> ProtocolHandler::getSupportedServiceNamesStatic()
 css::uno::Reference<css::uno::XInterface>
 ProtocolHandler::create(const css::uno::Reference<css::uno::XComponentContext>& xContext)
 {
-    return static_cast<css::lang::XTypeProvider*>(new ProtocolHandler());
+    return static_cast<css::lang::XTypeProvider*>(new ProtocolHandler(xContext));
 }
 
 }

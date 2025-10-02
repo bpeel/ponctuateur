@@ -8,6 +8,8 @@ include $(SETTINGS)/platform.mk
 # Define non-platform/compiler specific settings
 COMP_NAME=ponctuateur
 COMP_IMPL_NAME=$(COMP_NAME).uno.$(SHAREDLIB_EXT)
+COMP_RDB_NAME = $(COMP_NAME).uno.rdb
+COMP_RDB = $(OUT_BIN)/$(COMP_RDB_NAME)
 OUT_COMP_INC=$(OUT_INC)/$(COMP_NAME)
 OUT_COMP_GEN=$(OUT_MISC)/$(COMP_NAME)
 OUT_COMP_SLO=$(OUT_SLO)/$(COMP_NAME)
@@ -22,10 +24,12 @@ COMP_TYPEFLAG = $(OUT_MISC)/cpp_$(COMP_NAME)_types.flag
 CXXFILES = \
            ponctuateur.cxx \
            protocolhandler.cxx \
+           ponctuateurfactory.cxx \
            exports.cxx
 
 SLOFILES = $(patsubst %.cxx,$(OUT_COMP_SLO)/%.$(OBJ_EXT),$(CXXFILES))
 
+IDLFILES = XPonctuateurFactory.idl
 
 # Targets
 .PHONY: ALL
@@ -33,13 +37,25 @@ ALL : Ponctuateur
 
 include $(SETTINGS)/stdtarget.mk
 
-$(OUT_COMP_SLO)/%.$(OBJ_EXT) : %.cxx $(SDKTYPEFLAG)
+$(OUT_BIN)/%.rdb : $(IDLFILES)
+	-$(MKDIR) $(subst /,$(PS),$(@D))
+	-$(DEL) $(subst \\,\,$(subst /,$(PS),$@))
+	$(UNOIDLWRITE) $(URE_TYPES) $(OFFICE_TYPES) $< $@
+
+$(COMP_TYPEFLAG) : $(COMP_RDB) $(SDKTYPEFLAG)
+	-$(MKDIR) $(subst /,$(PS),$(@D))
+	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_TYPEFLAG)))
+	$(CPPUMAKER) -Gc -O$(OUT_COMP_INC) $(TYPESLIST) $(COMP_RDB) -X $(URE_TYPES) -X $(OFFICE_TYPES)
+	echo flagged > $@
+
+$(OUT_COMP_SLO)/%.$(OBJ_EXT) : %.cxx $(COMP_TYPEFLAG)
 	-$(MKDIR) $(subst /,$(PS),$(@D))
 	$(CC) -std=c++20 $(CC_FLAGS) $(CC_INCLUDES) -I$(OUT_COMP_INC) $(CC_DEFINES) $(CC_OUTPUT_SWITCH)$(subst /,$(PS),$@) $<
 
 $(OUT_COMP_SLO)/ponctuateur.$(OBJ_EXT) : ponctuateur.hxx
-$(OUT_COMP_SLO)/protocolhandler.$(OBJ_EXT) : ponctuateur.hxx protocolhandler.hxx
-$(OUT_COMP_SLO)/exports.$(OBJ_EXT) : protocolhandler.hxx
+$(OUT_COMP_SLO)/protocolhandler.$(OBJ_EXT) : protocolhandler.hxx
+$(OUT_COMP_SLO)/ponctuateurfactory.$(OBJ_EXT) : ponctuateur.hxx ponctuateurfactory.hxx
+$(OUT_COMP_SLO)/exports.$(OBJ_EXT) : protocolhandler.hxx ponctuateurfactory.hxx
 
 ifeq "$(OS)" "WIN"
 $(SHAREDLIB_OUT)/%.$(SHAREDLIB_EXT) : $(SLOFILES)
@@ -120,3 +136,4 @@ clean :
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_REGISTERFLAG)))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_TYPEFLAG)))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(SHAREDLIB_OUT)/$(COMP_NAME).*))
+	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_RDB)))

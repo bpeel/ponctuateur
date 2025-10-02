@@ -17,25 +17,31 @@
 #ifndef INCLUDED_PONCTUATEUR_PROTOCOL_HANDLER_H
 #define INCLUDED_PONCTUATEUR_PROTOCOL_HANDLER_H
 
-#include <cppuhelper/implbase3.hxx>
+#include <cppuhelper/implbase4.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
+#include <com/sun/star/frame/XDispatch.hpp>
 #include <com/sun/star/frame/XDispatchProvider.hpp>
 
+namespace com::sun::star::frame
+{
+class XFrame;
+class XStatusListener;
+}
 namespace com::sun::star::uno
 {
 class XComponentContext;
 }
 namespace com::sun::star::util
 {
-class XURL;
+class URL;
 }
 
 namespace uk::co::busydoingnothing::ponctuateur
 {
 class ProtocolHandler
-    : public cppu::WeakImplHelper3<css::frame::XDispatchProvider, css::lang::XServiceInfo,
-                                   css::lang::XInitialization>
+    : public cppu::WeakImplHelper4<css::frame::XDispatchProvider, css::lang::XServiceInfo,
+                                   css::lang::XInitialization, css::frame::XDispatch>
 {
 public:
     // XInitialization will be called upon createInstanceWithArguments[AndContext]()
@@ -50,11 +56,24 @@ public:
     css::uno::Reference<css::frame::XDispatch>
         SAL_CALL queryDispatch(const css::util::URL& url, const rtl::OUString& sTargetFrameName,
                                sal_Int32 nSearchFlags) override;
+    // XDispatch
+    void SAL_CALL addStatusListener(const css::uno::Reference<css::frame::XStatusListener>& xControl,
+                                    const css::util::URL& aURL) override;
+    void SAL_CALL removeStatusListener(const css::uno::Reference<css::frame::XStatusListener>& xControl,
+                                       const css::util::URL& aURL) override;
+    void SAL_CALL dispatch(const css::util::URL& aURL,
+                           const css::uno::Sequence<css::beans::PropertyValue>& lArgs) override;
 
     static rtl::OUString getImplementationNameStatic();
     static css::uno::Sequence<rtl::OUString> getSupportedServiceNamesStatic();
     static css::uno::Reference<css::uno::XInterface>
     create(const css::uno::Reference<css::uno::XComponentContext>& xContext);
+
+private:
+    ProtocolHandler(const css::uno::Reference<css::uno::XComponentContext>& xContext);
+    bool canHandleUrl(const css::util::URL& url);
+    css::uno::Reference<css::uno::XComponentContext> m_xContext;
+    css::uno::Reference<css::frame::XFrame> m_xFrame;
 };
 }
 

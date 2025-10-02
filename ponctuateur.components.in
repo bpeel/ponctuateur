@@ -4,5 +4,8 @@
     <implementation name="uk.co.busydoingnothing.ponctuateur.ProtocolHandler">
       <service name="com.sun.star.frame.ProtocolHandler"/>
     </implementation>
+    <implementation name="uk.co.busydoingnothing.ponctuateur.PonctuateurFactory">
+      <singleton name="uk.co.busydoingnothing.ponctuateur.thePonctuateurFactory"/>
+    </implementation>
   </component>
 </components>

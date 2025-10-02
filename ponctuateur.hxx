@@ -48,6 +48,9 @@ class XSearchable;
 class XSearchDescriptor;
 }
 
+namespace uk::co::busydoingnothing::ponctuateur
+{
+
 typedef cppu::WeakComponentImplHelper2<css::awt::XDialogEventHandler,
                                        css::view::XSelectionChangeListener>
     PonctuateurBase;
@@ -136,5 +139,7 @@ private:
     int getQuoteLevel(const css::uno::Reference<css::text::XTextRange>& xEnd) const;
     void dropReferences();
 };
+
+}
 
 #endif

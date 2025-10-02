@@ -41,6 +41,9 @@ constexpr sal_Unicode CHAR_ENGLISH_QUOTE_START = u'\u201c';
 constexpr sal_Unicode CHAR_ENGLISH_QUOTE_END = u'\u201d';
 }
 
+namespace uk::co::busydoingnothing::ponctuateur
+{
+
 Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument)
     : PonctuateurBase(m_aMutex)
     , m_xTextDocument(xTextDocument)
@@ -592,4 +595,6 @@ void Ponctuateur::dispose()
 Ponctuateur::~Ponctuateur()
 {
     dropReferences();
+}
+
 }
