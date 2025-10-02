@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-#include "ponctuateurfactory.hxx"
+#include "protocolhandler.hxx"
 
 #include <com/sun/star/uno/XComponentContext.hpp>
 
@@ -25,12 +25,12 @@ using namespace rtl;
 namespace uk::co::busydoingnothing::ponctuateur
 {
 
-void SAL_CALL PonctuateurFactoryImpl::initialize(css::uno::Sequence<css::uno::Any> const& args)
+void SAL_CALL ProtocolHandler::initialize(css::uno::Sequence<css::uno::Any> const& args)
 {
 }
 
 css::uno::Sequence<css::uno::Reference<css::frame::XDispatch>>
-    SAL_CALL PonctuateurFactoryImpl::queryDispatches(
+    SAL_CALL ProtocolHandler::queryDispatches(
         const css::uno::Sequence<css::frame::DispatchDescriptor>& aRequests)
 {
     sal_Int32 length = aRequests.getLength();
@@ -45,19 +45,19 @@ css::uno::Sequence<css::uno::Reference<css::frame::XDispatch>>
     return seq;
 }
 
-css::uno::Reference<css::frame::XDispatch> SAL_CALL PonctuateurFactoryImpl::queryDispatch(
+css::uno::Reference<css::frame::XDispatch> SAL_CALL ProtocolHandler::queryDispatch(
     const css::util::URL& url, const rtl::OUString& sTargetFrameName, sal_Int32 nSearchFlags)
 {
-    std::cout << "PonctuateurFactoryImpl called for " << url.Complete << std::endl;
+    std::cout << "ProtocolHandler called for " << url.Complete << " with frame name " << sTargetFrameName << std::endl;
     return css::uno::Reference<css::frame::XDispatch>();
 }
 
-rtl::OUString SAL_CALL PonctuateurFactoryImpl::getImplementationName()
+rtl::OUString SAL_CALL ProtocolHandler::getImplementationName()
 {
     return getImplementationNameStatic();
 }
 
-sal_Bool SAL_CALL PonctuateurFactoryImpl::supportsService(OUString const& serviceName)
+sal_Bool SAL_CALL ProtocolHandler::supportsService(OUString const& serviceName)
 {
     css::uno::Sequence<OUString> names = getSupportedServiceNames();
 
@@ -68,17 +68,17 @@ sal_Bool SAL_CALL PonctuateurFactoryImpl::supportsService(OUString const& servic
     return false;
 }
 
-css::uno::Sequence<OUString> SAL_CALL PonctuateurFactoryImpl::getSupportedServiceNames()
+css::uno::Sequence<OUString> SAL_CALL ProtocolHandler::getSupportedServiceNames()
 {
     return getSupportedServiceNamesStatic();
 }
 
-OUString PonctuateurFactoryImpl::getImplementationNameStatic()
+OUString ProtocolHandler::getImplementationNameStatic()
 {
-    return OUString("uk.co.busydoingnothing.ponctuateur.PonctuateurFactoryImpl");
+    return OUString("uk.co.busydoingnothing.ponctuateur.ProtocolHandler");
 }
 
-css::uno::Sequence<OUString> PonctuateurFactoryImpl::getSupportedServiceNamesStatic()
+css::uno::Sequence<OUString> ProtocolHandler::getSupportedServiceNamesStatic()
 {
     css::uno::Sequence<OUString> names(1);
     names[0] = OUString("com.sun.star.frame.ProtocolHandler");
@@ -86,9 +86,9 @@ css::uno::Sequence<OUString> PonctuateurFactoryImpl::getSupportedServiceNamesSta
 }
 
 css::uno::Reference<css::uno::XInterface>
-PonctuateurFactoryImpl::create(const css::uno::Reference<css::uno::XComponentContext>& xContext)
+ProtocolHandler::create(const css::uno::Reference<css::uno::XComponentContext>& xContext)
 {
-    return static_cast<css::lang::XTypeProvider*>(new PonctuateurFactoryImpl());
+    return static_cast<css::lang::XTypeProvider*>(new ProtocolHandler());
 }
 
 }

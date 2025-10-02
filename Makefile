@@ -21,7 +21,7 @@ COMP_TYPEFLAG = $(OUT_MISC)/cpp_$(COMP_NAME)_types.flag
 
 CXXFILES = \
            ponctuateur.cxx \
-           ponctuateurfactory.cxx \
+           protocolhandler.cxx \
            exports.cxx
 
 SLOFILES = $(patsubst %.cxx,$(OUT_COMP_SLO)/%.$(OBJ_EXT),$(CXXFILES))
@@ -38,8 +38,8 @@ $(OUT_COMP_SLO)/%.$(OBJ_EXT) : %.cxx $(SDKTYPEFLAG)
 	$(CC) -std=c++20 $(CC_FLAGS) $(CC_INCLUDES) -I$(OUT_COMP_INC) $(CC_DEFINES) $(CC_OUTPUT_SWITCH)$(subst /,$(PS),$@) $<
 
 $(OUT_COMP_SLO)/ponctuateur.$(OBJ_EXT) : ponctuateur.hxx
-$(OUT_COMP_SLO)/ponctuateurfactory.$(OBJ_EXT) : ponctuateur.hxx ponctuateurfactory.hxx
-$(OUT_COMP_SLO)/exports.$(OBJ_EXT) : ponctuateurfactory.hxx
+$(OUT_COMP_SLO)/protocolhandler.$(OBJ_EXT) : ponctuateur.hxx protocolhandler.hxx
+$(OUT_COMP_SLO)/exports.$(OBJ_EXT) : protocolhandler.hxx
 
 ifeq "$(OS)" "WIN"
 $(SHAREDLIB_OUT)/%.$(SHAREDLIB_EXT) : $(SLOFILES)

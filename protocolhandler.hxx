@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-#ifndef INCLUDED_PONCTUATEUR_FACTORY_H
-#define INCLUDED_PONCTUATEUR_FACTORY_H
+#ifndef INCLUDED_PONCTUATEUR_PROTOCOL_HANDLER_H
+#define INCLUDED_PONCTUATEUR_PROTOCOL_HANDLER_H
 
 #include <cppuhelper/implbase3.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
@@ -33,7 +33,7 @@ class XURL;
 
 namespace uk::co::busydoingnothing::ponctuateur
 {
-class PonctuateurFactoryImpl
+class ProtocolHandler
     : public cppu::WeakImplHelper3<css::frame::XDispatchProvider, css::lang::XServiceInfo,
                                    css::lang::XInitialization>
 {

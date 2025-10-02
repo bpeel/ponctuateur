@@ -19,7 +19,7 @@
 #include <uno/lbnames.h>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 
-#include "ponctuateurfactory.hxx"
+#include "protocolhandler.hxx"
 
 using namespace uk::co::busydoingnothing::ponctuateur;
 
@@ -27,8 +27,8 @@ namespace
 {
 const struct ::cppu::ImplementationEntry s_component_entries [] =
 {
-    { PonctuateurFactoryImpl::create, PonctuateurFactoryImpl::getImplementationNameStatic,
-      PonctuateurFactoryImpl::getSupportedServiceNamesStatic, cppu::createSingleComponentFactory,
+    { ProtocolHandler::create, ProtocolHandler::getImplementationNameStatic,
+      ProtocolHandler::getSupportedServiceNamesStatic, cppu::createSingleComponentFactory,
       0, 0 },
     { 0, 0, 0, 0, 0, 0 }
 };
