@@ -17,7 +17,7 @@
 #ifndef INCLUDED_PONCTUATEUR_H
 #define INCLUDED_PONCTUATEUR_H
 
-#include <cppuhelper/implbase2.hxx>
+#include <cppuhelper/compbase2.hxx>
 #include <rtl/ustring.hxx>
 #include <com/sun/star/awt/XDialogEventHandler.hpp>
 #include <com/sun/star/lang/XEventListener.hpp>
@@ -48,8 +48,11 @@ class XSearchable;
 class XSearchDescriptor;
 }
 
-class Ponctuateur : public cppu::WeakImplHelper2<css::awt::XDialogEventHandler,
-                                                 css::view::XSelectionChangeListener>
+typedef cppu::WeakComponentImplHelper2<css::awt::XDialogEventHandler,
+                                       css::view::XSelectionChangeListener>
+    PonctuateurBase;
+
+class Ponctuateur : public PonctuateurBase
 {
 public:
     static css::uno::Reference<Ponctuateur>
@@ -64,6 +67,8 @@ public:
 
     void selectionChanged(const css::lang::EventObject& event) override;
 
+    void dispose() override;
+
     ~Ponctuateur() override;
 
 private:
@@ -74,6 +79,8 @@ private:
         css::uno::Reference<css::text::XTextRange> xRange;
         rtl::OUString sText;
     };
+
+    osl::Mutex m_aMutex;
 
     css::uno::Reference<css::text::XTextDocument> m_xTextDocument;
     css::uno::Reference<css::frame::XController> m_xController;

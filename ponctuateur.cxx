@@ -42,7 +42,8 @@ constexpr sal_Unicode CHAR_ENGLISH_QUOTE_END = u'\u201d';
 }
 
 Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xTextDocument)
-    : m_xTextDocument(xTextDocument)
+    : PonctuateurBase(m_aMutex)
+    , m_xTextDocument(xTextDocument)
 {
     if (!m_xTextDocument.is())
         return;
@@ -580,6 +581,12 @@ void Ponctuateur::disposing(const css::lang::EventObject& source)
 void Ponctuateur::selectionChanged(const css::lang::EventObject& event)
 {
     resetReplacement();
+}
+
+void Ponctuateur::dispose()
+{
+    PonctuateurBase::dispose();
+    dropReferences();
 }
 
 Ponctuateur::~Ponctuateur()
