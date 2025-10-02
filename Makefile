@@ -8,8 +8,6 @@ include $(SETTINGS)/platform.mk
 # Define non-platform/compiler specific settings
 COMP_NAME=ponctuateur
 COMP_IMPL_NAME=$(COMP_NAME).uno.$(SHAREDLIB_EXT)
-COMP_RDB_NAME = $(COMP_NAME).uno.rdb
-COMP_RDB = $(OUT_BIN)/$(COMP_RDB_NAME)
 OUT_COMP_INC=$(OUT_INC)/$(COMP_NAME)
 OUT_COMP_GEN=$(OUT_MISC)/$(COMP_NAME)
 OUT_COMP_SLO=$(OUT_SLO)/$(COMP_NAME)
@@ -28,7 +26,6 @@ CXXFILES = \
 
 SLOFILES = $(patsubst %.cxx,$(OUT_COMP_SLO)/%.$(OBJ_EXT),$(CXXFILES))
 
-IDLFILES = XPonctuateurFactory.idl PonctuateurFactory.idl
 
 # Targets
 .PHONY: ALL
@@ -36,18 +33,7 @@ ALL : Ponctuateur
 
 include $(SETTINGS)/stdtarget.mk
 
-$(OUT_BIN)/%.rdb : $(IDLFILES)
-	-$(MKDIR) $(subst /,$(PS),$(@D))
-	-$(DEL) $(subst \\,\,$(subst /,$(PS),$@))
-	$(UNOIDLWRITE) $(URE_TYPES) $(OFFICE_TYPES) $< $@
-
-$(COMP_TYPEFLAG) : $(COMP_RDB) $(SDKTYPEFLAG)
-	-$(MKDIR) $(subst /,$(PS),$(@D))
-	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_TYPEFLAG)))
-	$(CPPUMAKER) -Gc -O$(OUT_COMP_INC) $(TYPESLIST) $(COMP_RDB) -X $(URE_TYPES)
-	echo flagged > $@
-
-$(OUT_COMP_SLO)/%.$(OBJ_EXT) : %.cxx $(COMP_TYPEFLAG)
+$(OUT_COMP_SLO)/%.$(OBJ_EXT) : %.cxx $(SDKTYPEFLAG)
 	-$(MKDIR) $(subst /,$(PS),$(@D))
 	$(CC) -std=c++20 $(CC_FLAGS) $(CC_INCLUDES) -I$(OUT_COMP_INC) $(CC_DEFINES) $(CC_OUTPUT_SWITCH)$(subst /,$(PS),$@) $<
 
@@ -97,7 +83,7 @@ $(COMP_COMPONENTS) :
 	@echo $(OSEP)components xmlns="$(QM)http://openoffice.org/2010/uno-components$(QM)"$(CSEP) >> $@
 	@echo $(SQM)  $(SQM)$(OSEP)component loader="$(QM)com.sun.star.loader.SharedLibrary$(QM)" uri="$(QM)$(UNOPKG_PLATFORM)/$(COMP_IMPL_NAME)$(QM)"$(CSEP) >> $@
 	@echo $(SQM)    $(SQM)$(OSEP)implementation name="$(QM)uk.co.busydoingnothing.ponctuateur.PonctuateurFactoryImpl$(QM)"$(CSEP) >> $@
-	@echo $(SQM)      $(SQM)$(OSEP)service name="$(QM)uk.co.busydoingnothing.ponctuateur.PonctuateurFactory$(QM)"/$(CSEP) >> $@
+	@echo $(SQM)      $(SQM)$(OSEP)service name="$(QM)com.sun.star.frame.ProtocolHandler$(QM)"/$(CSEP) >> $@
 	@echo $(SQM)    $(SQM)$(OSEP)/implementation$(CSEP) >> $@
 	@echo $(SQM)  $(SQM)$(OSEP)/component$(CSEP) >> $@
 	@echo $(OSEP)/components$(CSEP) >> $@
@@ -144,4 +130,3 @@ clean :
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_REGISTERFLAG)))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_TYPEFLAG)))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(SHAREDLIB_OUT)/$(COMP_NAME).*))
-	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_RDB)))

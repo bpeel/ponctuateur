@@ -29,9 +29,27 @@ void SAL_CALL PonctuateurFactoryImpl::initialize(css::uno::Sequence<css::uno::An
 {
 }
 
-void PonctuateurFactoryImpl::createPonctuateur()
+css::uno::Sequence<css::uno::Reference<css::frame::XDispatch>>
+    SAL_CALL PonctuateurFactoryImpl::queryDispatches(
+        const css::uno::Sequence<css::frame::DispatchDescriptor>& aRequests)
 {
-    std::cout << "called PonctuateurFactoryImpl::execute \\o/" << std::endl;
+    sal_Int32 length = aRequests.getLength();
+    css::uno::Sequence<css::uno::Reference<css::frame::XDispatch>> seq(length);
+
+    for (sal_Int32 i = 0; i < length; i++)
+    {
+        seq[i] = queryDispatch(aRequests[i].FeatureURL, aRequests[i].FrameName,
+                               aRequests[i].SearchFlags);
+    }
+
+    return seq;
+}
+
+css::uno::Reference<css::frame::XDispatch> SAL_CALL PonctuateurFactoryImpl::queryDispatch(
+    const css::util::URL& url, const rtl::OUString& sTargetFrameName, sal_Int32 nSearchFlags)
+{
+    std::cout << "PonctuateurFactoryImpl called for " << url.Complete << std::endl;
+    return css::uno::Reference<css::frame::XDispatch>();
 }
 
 rtl::OUString SAL_CALL PonctuateurFactoryImpl::getImplementationName()
@@ -63,7 +81,7 @@ OUString PonctuateurFactoryImpl::getImplementationNameStatic()
 css::uno::Sequence<OUString> PonctuateurFactoryImpl::getSupportedServiceNamesStatic()
 {
     css::uno::Sequence<OUString> names(1);
-    names[0] = OUString("uk.co.busydoingnothing.ponctuateur.PonctuateurFactory");
+    names[0] = OUString("com.sun.star.frame.ProtocolHandler");
     return names;
 }
 

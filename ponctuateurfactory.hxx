@@ -20,17 +20,21 @@
 #include <cppuhelper/implbase3.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <uk/co/busydoingnothing/ponctuateur/XPonctuateurFactory.hpp>
+#include <com/sun/star/frame/XDispatchProvider.hpp>
 
 namespace com::sun::star::uno
 {
 class XComponentContext;
 }
+namespace com::sun::star::util
+{
+class XURL;
+}
 
 namespace uk::co::busydoingnothing::ponctuateur
 {
 class PonctuateurFactoryImpl
-    : public cppu::WeakImplHelper3<XPonctuateurFactory, css::lang::XServiceInfo,
+    : public cppu::WeakImplHelper3<css::frame::XDispatchProvider, css::lang::XServiceInfo,
                                    css::lang::XInitialization>
 {
 public:
@@ -40,8 +44,12 @@ public:
     rtl::OUString SAL_CALL getImplementationName() override;
     sal_Bool SAL_CALL supportsService(rtl::OUString const& serviceName) override;
     css::uno::Sequence<rtl::OUString> SAL_CALL getSupportedServiceNames() override;
-    // XPonctuateurFactory
-    void createPonctuateur() override;
+    // XDispatchProvider
+    css::uno::Sequence<css::uno::Reference<css::frame::XDispatch>> SAL_CALL
+    queryDispatches(const css::uno::Sequence<css::frame::DispatchDescriptor>& aRequests) override;
+    css::uno::Reference<css::frame::XDispatch>
+        SAL_CALL queryDispatch(const css::util::URL& url, const rtl::OUString& sTargetFrameName,
+                               sal_Int32 nSearchFlags) override;
 
     static rtl::OUString getImplementationNameStatic();
     static css::uno::Sequence<rtl::OUString> getSupportedServiceNamesStatic();
