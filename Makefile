@@ -65,17 +65,13 @@ $(COMP_UNOPKG_DESCRIPTION) :  description.xml
 	$(SDK_CAT) $< | $(SDK_SED) -e "s/#EXTENSION_PLATFORM#/$(EXTENSION_PLATFORM)/" > $@
 
 # rule for component package manifest
-$(OUT_COMP_GEN)/%/manifest.xml :
+$(OUT_COMP_GEN)/%/manifest.xml : manifest.xml.in
 	-$(MKDIR) $(subst /,$(PS),$(@D))
-	@echo $(OSEP)?xml version="$(QM)1.0$(QM)" encoding="$(QM)UTF-8$(QM)"?$(CSEP) > $@
-	@echo $(OSEP)!DOCTYPE manifest:manifest PUBLIC "$(QM)-//OpenOffice.org//DTD Manifest 1.0//EN$(QM)" "$(QM)Manifest.dtd$(QM)"$(CSEP) >> $@
-	@echo $(OSEP)manifest:manifest xmlns:manifest="$(QM)http://openoffice.org/2001/manifest$(QM)"$(CSEP) >> $@
-	@echo $(SQM)  $(SQM)$(OSEP)manifest:file-entry manifest:media-type="$(QM)application/vnd.sun.star.uno-components;platform=$(UNOPKG_PLATFORM)$(QM)">> $@
-	@echo $(SQM)                       $(SQM)manifest:full-path="$(QM)$(COMP_NAME).components$(QM)"/$(CSEP)>> $@
-
-#	@echo $(SQM)  $(SQM)$(OSEP)manifest:file-entry manifest:media-type="$(QM)application/vnd.sun.star.uno-component;type=native;platform=$(UNOPKG_PLATFORM)$(QM)" >> $@
-#	@echo $(SQM)                       $(SQM)manifest:full-path="$(QM)$(subst /META-INF,,$(subst $(OUT_COMP_GEN)/,,$(UNOPKG_PLATFORM)/$(@D))).uno.$(SHAREDLIB_EXT)$(QM)"/$(CSEP) >> $@
-	@echo $(OSEP)/manifest:manifest$(CSEP) >> $@
+	sed -e 's|@UNOPKG_PLATFORM@|$(UNOPKG_PLATFORM)|g' \
+	-e 's|@COMP_NAME@|$(COMP_NAME)|g' \
+	-e 's|@SO_PATH@|$(COMP_NAME)|g' \
+	-e 's|@URI@|$(subst /META-INF,,$(subst $(OUT_COMP_GEN)/,,$(UNOPKG_PLATFORM)/$(@D))).uno.$(SHAREDLIB_EXT)|g' \
+	< $< > $@
 
 $(COMP_COMPONENTS) : ponctuateur.components.in
 	-$(MKDIR) $(subst /,$(PS),$(@D))
