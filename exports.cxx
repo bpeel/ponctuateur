@@ -15,27 +15,31 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <cppuhelper/factory.hxx>
+#include <cppuhelper/implementationentry.hxx>
 #include <uno/lbnames.h>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 
+#include "ponctuateurfactory.hxx"
+
+using namespace uk::co::busydoingnothing::ponctuateur;
+
+namespace
+{
+const struct ::cppu::ImplementationEntry s_component_entries [] =
+{
+    { PonctuateurFactoryImpl::create, PonctuateurFactoryImpl::getImplementationNameStatic,
+      PonctuateurFactoryImpl::getSupportedServiceNamesStatic, cppu::createSingleComponentFactory,
+      0, 0 },
+    { 0, 0, 0, 0, 0, 0 }
+};
+}
+
 extern "C"
 {
-SAL_DLLPUBLIC_EXPORT void* SAL_CALL component_getFactory(const char* pImplName,
-                                                         void* pServiceManager, void* pRegistryKey)
+SAL_DLLPUBLIC_EXPORT void* SAL_CALL component_getFactory(const char* implName, void* xMgr,
+                                                         void* xRegistry)
 {
-    if (!pServiceManager || !pImplName)
-        return 0;
-
-    css::uno::Reference<css::uno::XInterface> xFactory;
-    css::uno::Reference<css::lang::XMultiServiceFactory> xSMGR(
-        reinterpret_cast<css::lang::XMultiServiceFactory*>(pServiceManager), css::uno::UNO_QUERY);
-    ::rtl::OUString sImplName = ::rtl::OUString::createFromAscii(pImplName);
-
-    if (!xFactory.is())
-        return 0;
-
-    xFactory->acquire();
-    return xFactory.get();
+    return cppu::component_getFactoryHelper(implName, xMgr, xRegistry, s_component_entries);
 }
 
 SAL_DLLPUBLIC_EXPORT void SAL_CALL
@@ -44,4 +48,9 @@ component_getImplementationEnvironment(char const** ppEnvTypeName, uno_Environme
     *ppEnvTypeName = CPPU_CURRENT_LANGUAGE_BINDING_NAME;
 }
 
+sal_Bool SAL_CALL component_writeInfo(css::lang::XMultiServiceFactory* xMgr,
+                                      css::registry::XRegistryKey* xRegistry)
+{
+    return cppu::component_writeInfoHelper(xMgr, xRegistry, s_component_entries);
+}
 } // extern C
