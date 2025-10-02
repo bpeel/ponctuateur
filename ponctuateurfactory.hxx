@@ -20,7 +20,7 @@
 #include <cppuhelper/implbase3.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XJob.hpp>
+#include <uk/co/busydoingnothing/ponctuateur/XPonctuateurFactory.hpp>
 
 namespace com::sun::star::uno
 {
@@ -30,7 +30,7 @@ class XComponentContext;
 namespace uk::co::busydoingnothing::ponctuateur
 {
 class PonctuateurFactoryImpl
-    : public cppu::WeakImplHelper3<css::task::XJob, css::lang::XServiceInfo,
+    : public cppu::WeakImplHelper3<XPonctuateurFactory, css::lang::XServiceInfo,
                                    css::lang::XInitialization>
 {
 public:
@@ -40,8 +40,8 @@ public:
     rtl::OUString SAL_CALL getImplementationName() override;
     sal_Bool SAL_CALL supportsService(rtl::OUString const& serviceName) override;
     css::uno::Sequence<rtl::OUString> SAL_CALL getSupportedServiceNames() override;
-    // XJob
-    css::uno::Any execute(const css::uno::Sequence<css::beans::NamedValue>& arguments) override;
+    // XPonctuateurFactory
+    void createPonctuateur() override;
 
     static rtl::OUString getImplementationNameStatic();
     static css::uno::Sequence<rtl::OUString> getSupportedServiceNamesStatic();

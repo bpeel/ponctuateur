@@ -29,12 +29,9 @@ void SAL_CALL PonctuateurFactoryImpl::initialize(css::uno::Sequence<css::uno::An
 {
 }
 
-css::uno::Any
-PonctuateurFactoryImpl::execute(const css::uno::Sequence<css::beans::NamedValue>& arguments)
+void PonctuateurFactoryImpl::createPonctuateur()
 {
     std::cout << "called PonctuateurFactoryImpl::execute \\o/" << std::endl;
-
-    return css::uno::Any();
 }
 
 rtl::OUString SAL_CALL PonctuateurFactoryImpl::getImplementationName()
@@ -66,7 +63,7 @@ OUString PonctuateurFactoryImpl::getImplementationNameStatic()
 css::uno::Sequence<OUString> PonctuateurFactoryImpl::getSupportedServiceNamesStatic()
 {
     css::uno::Sequence<OUString> names(1);
-    names[0] = OUString("com.sun.star.task.Job");
+    names[0] = OUString("uk.co.busydoingnothing.ponctuateur.PonctuateurFactory");
     return names;
 }
 
