@@ -75,6 +75,9 @@ private:
 
     PonctuateurFactory(const css::uno::Reference<css::uno::XComponentContext>& xContext);
 
+    css::uno::Reference<css::awt::XDialog2>
+    createDialog(const css::uno::Reference<Ponctuateur>& xPonctuateur);
+
     void disposePonctuateurData(struct PonctuateurData& data);
 };
 }

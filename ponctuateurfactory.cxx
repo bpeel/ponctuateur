@@ -20,6 +20,7 @@
 #include <com/sun/star/awt/DialogProvider2.hpp>
 #include <com/sun/star/awt/XDialog2.hpp>
 #include <com/sun/star/awt/XTopWindow.hpp>
+#include <com/sun/star/deployment/PackageInformationProvider.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 
@@ -38,6 +39,32 @@ PonctuateurFactory::PonctuateurFactory(
 
 void SAL_CALL PonctuateurFactory::initialize(css::uno::Sequence<css::uno::Any> const& args)
 {
+}
+
+css::uno::Reference<css::awt::XDialog2>
+PonctuateurFactory::createDialog(const css::uno::Reference<Ponctuateur>& xPonctuateur)
+{
+    css::uno::Reference<css::awt::XDialog2> xDialog;
+
+    OUString sPackageRoot = css::deployment::PackageInformationProvider::get(m_xContext)
+                                ->getPackageLocation("uk.co.busydoingnothing.ponctuateur");
+
+    OUString sDialogUrl = sPackageRoot + "/ponctuateur.xdl";
+
+    css::uno::Reference<css::awt::XDialogProvider2> xDialogProvider
+        = css::awt::DialogProvider2::create(m_xContext);
+
+    try
+    {
+        xDialog.set(xDialogProvider->createDialogWithHandler(sDialogUrl, xPonctuateur),
+                    css::uno::UNO_QUERY);
+    }
+    catch (css::uno::Exception& e)
+    {
+        xDialog.clear();
+    }
+
+    return xDialog;
 }
 
 void SAL_CALL
@@ -79,21 +106,7 @@ PonctuateurFactory::createPonctuateur(const css::uno::Reference<css::frame::XFra
     data.xPonctuateur = Ponctuateur::create(xTextDocument);
     data.xPonctuateur->addEventListener(this);
 
-    // FIXME
-    OUString sDialogUrl = "";
-
-    css::uno::Reference<css::awt::XDialogProvider2> xDialogProvider
-        = css::awt::DialogProvider2::create(m_xContext);
-
-    try
-    {
-        data.xDialog.set(xDialogProvider->createDialogWithHandler(sDialogUrl, data.xPonctuateur),
-                         css::uno::UNO_QUERY);
-    }
-    catch (css::uno::Exception& e)
-    {
-        return;
-    }
+    data.xDialog = createDialog(data.xPonctuateur);
 
     if (!data.xDialog.is())
         return;
