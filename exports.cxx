@@ -18,7 +18,6 @@
 #include <cppuhelper/implementationentry.hxx>
 #include <uno/lbnames.h>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <iostream>
 
 #include "protocolhandler.hxx"
 #include "ponctuateurfactory.hxx"
