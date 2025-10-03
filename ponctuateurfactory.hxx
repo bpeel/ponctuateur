@@ -18,7 +18,7 @@
 #define INCLUDED_PONCTUATEUR_FACTORY_H
 
 #include <cppuhelper/implbase4.hxx>
-#include <com/sun/star/lang/XEventListener.hpp>
+#include <com/sun/star/awt/XTopWindowListener.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <uk/co/busydoingnothing/ponctuateur/XPonctuateurFactory.hpp>
@@ -40,7 +40,7 @@ class Ponctuateur;
 
 class PonctuateurFactory
     : public cppu::WeakImplHelper4<XPonctuateurFactory, css::lang::XServiceInfo,
-                                   css::lang::XInitialization, css::lang::XEventListener>
+                                   css::lang::XInitialization, css::awt::XTopWindowListener>
 {
 public:
     // XInitialization will be called upon createInstanceWithArguments[AndContext]()
@@ -53,6 +53,14 @@ public:
     void SAL_CALL createPonctuateur(const css::uno::Reference<css::frame::XFrame>& xFrame) override;
     // XEventListener
     void disposing(const css::lang::EventObject &source) override;
+    // XTopWindowListener
+    void SAL_CALL windowOpened(const css::lang::EventObject& e) override;
+    void SAL_CALL windowClosing(const css::lang::EventObject& e) override;
+    void SAL_CALL windowClosed(const css::lang::EventObject& e) override;
+    void SAL_CALL windowMinimized(const css::lang::EventObject& e) override;
+    void SAL_CALL windowNormalized(const css::lang::EventObject& e) override;
+    void SAL_CALL windowActivated(const css::lang::EventObject& e) override;
+    void SAL_CALL windowDeactivated(const css::lang::EventObject& e) override;
 
     static rtl::OUString getImplementationNameStatic();
     static css::uno::Sequence<rtl::OUString> getSupportedServiceNamesStatic();

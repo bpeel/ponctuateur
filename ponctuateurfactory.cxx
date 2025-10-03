@@ -115,6 +115,11 @@ PonctuateurFactory::createPonctuateur(const css::uno::Reference<css::frame::XFra
     if (xDialogComponent.is())
         xDialogComponent->addEventListener(this);
 
+    css::uno::Reference<css::awt::XTopWindow> xTopWindow(
+        data.xDialog, css::uno::UNO_QUERY);
+    if (xTopWindow.is())
+        xTopWindow->addTopWindowListener(this);
+
     m_aPonctuateurs.push_back(std::move(data));
 
     css::uno::Reference<css::awt::XWindow> xWindow(data.xDialog, css::uno::UNO_QUERY);
@@ -165,6 +170,11 @@ void PonctuateurFactory::disposePonctuateurData(struct PonctuateurData& data)
 
     if (data.xDialog.is())
     {
+        css::uno::Reference<css::awt::XTopWindow> xTopWindow(
+            data.xDialog, css::uno::UNO_QUERY);
+        if (xTopWindow.is())
+            xTopWindow->removeTopWindowListener(this);
+
         css::uno::Reference<css::lang::XComponent> xDialogComponent(
             data.xDialog, css::uno::UNO_QUERY);
         if (xDialogComponent.is())
@@ -204,6 +214,45 @@ void PonctuateurFactory::disposing(const css::lang::EventObject &source)
             break;
         }
     }
+}
+
+void SAL_CALL PonctuateurFactory::windowOpened(const css::lang::EventObject& e)
+{
+}
+
+void SAL_CALL PonctuateurFactory::windowClosing(const css::lang::EventObject& e)
+{
+    for (const auto& ponctuateurData : m_aPonctuateurs)
+    {
+        if (ponctuateurData.xDialog == e.Source)
+        {
+            css::uno::Reference<css::lang::XComponent> xDialogComponent(
+                ponctuateurData.xDialog, css::uno::UNO_QUERY);
+            if (xDialogComponent.is())
+                xDialogComponent->dispose();
+            break;
+        }
+    }
+}
+
+void SAL_CALL PonctuateurFactory::windowClosed(const css::lang::EventObject& e)
+{
+}
+
+void SAL_CALL PonctuateurFactory::windowMinimized(const css::lang::EventObject& e)
+{
+}
+
+void SAL_CALL PonctuateurFactory::windowNormalized(const css::lang::EventObject& e)
+{
+}
+
+void SAL_CALL PonctuateurFactory::windowActivated(const css::lang::EventObject& e)
+{
+}
+
+void SAL_CALL PonctuateurFactory::windowDeactivated(const css::lang::EventObject& e)
+{
 }
 
 PonctuateurFactory::~PonctuateurFactory()
