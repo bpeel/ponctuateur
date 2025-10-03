@@ -115,9 +115,11 @@ PonctuateurFactory::createPonctuateur(const css::uno::Reference<css::frame::XFra
     if (xDialogComponent.is())
         xDialogComponent->addEventListener(this);
 
-    // FIXME show the dialog
-
     m_aPonctuateurs.push_back(std::move(data));
+
+    css::uno::Reference<css::awt::XWindow> xWindow(data.xDialog, css::uno::UNO_QUERY);
+    if (xWindow.is())
+        xWindow->setVisible(true);
 }
 
 rtl::OUString SAL_CALL PonctuateurFactory::getImplementationName()
