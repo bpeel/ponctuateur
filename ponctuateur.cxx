@@ -29,17 +29,9 @@
 
 #include <array>
 
-using namespace rtl;
+#include "specialchars.hxx"
 
-namespace
-{
-constexpr sal_Unicode CHAR_NARROW_SPACE = u'\u202f';
-constexpr sal_Unicode CHAR_NON_BREAKING_SPACE = u'\u00a0';
-constexpr sal_Unicode CHAR_FRENCH_QUOTE_START = u'\u00ab';
-constexpr sal_Unicode CHAR_FRENCH_QUOTE_END = u'\u00bb';
-constexpr sal_Unicode CHAR_ENGLISH_QUOTE_START = u'\u201c';
-constexpr sal_Unicode CHAR_ENGLISH_QUOTE_END = u'\u201d';
-}
+using namespace rtl;
 
 namespace uk::co::busydoingnothing::ponctuateur
 {

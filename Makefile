@@ -52,7 +52,7 @@ $(OUT_COMP_SLO)/%.$(OBJ_EXT) : %.cxx $(COMP_TYPEFLAG)
 	-$(MKDIR) $(subst /,$(PS),$(@D))
 	$(CC) -std=c++20 $(CC_FLAGS) $(CC_INCLUDES) -I$(OUT_COMP_INC) $(CC_DEFINES) $(CC_OUTPUT_SWITCH)$(subst /,$(PS),$@) $<
 
-$(OUT_COMP_SLO)/ponctuateur.$(OBJ_EXT) : ponctuateur.hxx
+$(OUT_COMP_SLO)/ponctuateur.$(OBJ_EXT) : ponctuateur.hxx specialchars.hxx
 $(OUT_COMP_SLO)/protocolhandler.$(OBJ_EXT) : protocolhandler.hxx
 $(OUT_COMP_SLO)/ponctuateurfactory.$(OBJ_EXT) : ponctuateur.hxx ponctuateurfactory.hxx
 $(OUT_COMP_SLO)/exports.$(OBJ_EXT) : protocolhandler.hxx ponctuateurfactory.hxx
