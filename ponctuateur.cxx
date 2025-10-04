@@ -30,6 +30,7 @@
 #include <array>
 
 #include "specialchars.hxx"
+#include "quotelevelcache.hxx"
 
 using namespace rtl;
 
@@ -44,6 +45,8 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
         return;
 
     m_xTextDocument->addEventListener(this);
+
+    m_xQuoteLevelCache.set(new QuoteLevelCache(xTextDocument));
 
     m_xController = m_xTextDocument->getCurrentController();
 
@@ -81,23 +84,6 @@ Ponctuateur::Ponctuateur(const css::uno::Reference<css::text::XTextDocument>& xT
         reinterpret_cast<const sal_Unicode*>(&searchString[0]), std::size(searchString) - 1));
     m_xSearchDescriptor->setPropertyValue("SearchRegularExpression", css::uno::Any(true));
 
-    m_xQuoteSearchDescriptor = m_xSearchable->createSearchDescriptor();
-
-    if (m_xQuoteSearchDescriptor.is())
-    {
-        static const char16_t quoteSearchString[] = u"["
-                                                    "\u00ab" // «
-                                                    "\u201c" // “
-                                                    "\u00bb" // »
-                                                    "\u201d" // ”
-                                                    "\""
-                                                    "]";
-
-        m_xQuoteSearchDescriptor->setSearchString(
-            OUString(reinterpret_cast<const sal_Unicode*>(&quoteSearchString[0]),
-                     std::size(quoteSearchString) - 1));
-        m_xQuoteSearchDescriptor->setPropertyValue("SearchRegularExpression", css::uno::Any(true));
-    }
 }
 
 css::uno::Reference<Ponctuateur>
@@ -282,7 +268,12 @@ void Ponctuateur::doReplacement()
 {
     assert(m_replacement);
 
+    bool hadLevelCache = m_xQuoteLevelCache->hasCache();
+
     m_replacement->xRange->setString(m_replacement->sText);
+
+    if (hadLevelCache)
+        m_xQuoteLevelCache->recoverCacheStart();
 }
 
 css::uno::Reference<css::container::XIndexAccess> Ponctuateur::currentSelection() const
@@ -421,58 +412,6 @@ inline OUString Ponctuateur::innerQuoteEnd() const
     return m_bTwoLevelQuotes ? OUString(CHAR_ENGLISH_QUOTE_END) : outerQuoteEnd();
 }
 
-int Ponctuateur::getQuoteLevel(const css::uno::Reference<css::text::XTextRange>& xEnd) const
-{
-    if (!m_xTextDocument.is() || !m_xSearchable.is() || !m_xQuoteSearchDescriptor.is())
-        return 0;
-
-    css::uno::Reference<css::text::XTextRangeCompare> xCompare(m_xTextDocument->getText(),
-                                                               css::uno::UNO_QUERY);
-
-    if (!xCompare.is())
-        return 0;
-
-    css::uno::Reference<css::container::XIndexAccess> xIndexAcces
-        = m_xSearchable->findAll(m_xQuoteSearchDescriptor);
-
-    int level = 0;
-
-    for (sal_Int32 i = 0, count = xIndexAcces->getCount(); i < count; i++)
-    {
-        css::uno::Any any = xIndexAcces->getByIndex(i);
-        css::uno::Reference<css::text::XTextRange> xRange;
-        if (!(any >>= xRange))
-            continue;
-
-        if (xCompare->compareRegionStarts(xRange, xEnd) <= 0)
-            break;
-
-        OUString sText = xRange->getString();
-
-        if (sText.getLength() != 1)
-            continue;
-
-        switch (sText[0])
-        {
-            case CHAR_ENGLISH_QUOTE_START:
-            case CHAR_FRENCH_QUOTE_START:
-                level++;
-                break;
-            case CHAR_ENGLISH_QUOTE_END:
-            case CHAR_FRENCH_QUOTE_END:
-                level--;
-                break;
-            case '"':
-                if (level > 0)
-                    level--;
-                else
-                    level++;
-        }
-    }
-
-    return level;
-}
-
 OUString Ponctuateur::getReplacement(const css::uno::Reference<css::text::XTextRange>& xRange) const
 {
     OUString sOriginal = xRange->getString();
@@ -484,7 +423,7 @@ OUString Ponctuateur::getReplacement(const css::uno::Reference<css::text::XTextR
             case u'"':
                 if (m_bFrenchQuotes)
                 {
-                    sal_Int32 nLevel = getQuoteLevel(xRange);
+                    sal_Int32 nLevel = m_xQuoteLevelCache->getLevel(xRange->getStart());
 
                     if (nLevel > 1)
                         return innerQuoteEnd() + sOriginal.copy(i + 1);
@@ -499,7 +438,7 @@ OUString Ponctuateur::getReplacement(const css::uno::Reference<css::text::XTextR
             case CHAR_FRENCH_QUOTE_START:
                 if (m_bFrenchQuotes)
                 {
-                    if (m_bTwoLevelQuotes && getQuoteLevel(xRange) > 0)
+                    if (m_bTwoLevelQuotes && m_xQuoteLevelCache->getLevel(xRange->getStart()) > 0)
                         return innerQuoteStart();
                     else
                         return outerQuoteStart();
@@ -510,7 +449,7 @@ OUString Ponctuateur::getReplacement(const css::uno::Reference<css::text::XTextR
             case CHAR_FRENCH_QUOTE_END:
                 if (m_bFrenchQuotes)
                 {
-                    if (m_bTwoLevelQuotes && getQuoteLevel(xRange) > 1)
+                    if (m_bTwoLevelQuotes && m_xQuoteLevelCache->getLevel(xRange->getStart()) > 1)
                         return innerQuoteEnd();
                     else
                         return outerQuoteEnd();
@@ -557,7 +496,12 @@ void Ponctuateur::dropReferences()
 
     m_xSearchable.clear();
     m_xSearchDescriptor.clear();
-    m_xQuoteSearchDescriptor.clear();
+
+    if (m_xQuoteLevelCache.is())
+    {
+        m_xQuoteLevelCache->dispose();
+        m_xQuoteLevelCache.clear();
+    }
 
     m_replacement.reset();
 }

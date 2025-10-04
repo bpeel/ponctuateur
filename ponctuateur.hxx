@@ -50,6 +50,7 @@ class XSearchDescriptor;
 
 namespace uk::co::busydoingnothing::ponctuateur
 {
+class QuoteLevelCache;
 
 typedef cppu::WeakComponentImplHelper2<css::awt::XDialogEventHandler,
                                        css::view::XSelectionChangeListener>
@@ -90,7 +91,7 @@ private:
     css::uno::Reference<css::view::XSelectionSupplier> m_xSelSupplier;
     css::uno::Reference<css::util::XSearchable> m_xSearchable;
     css::uno::Reference<css::util::XSearchDescriptor> m_xSearchDescriptor;
-    css::uno::Reference<css::util::XSearchDescriptor> m_xQuoteSearchDescriptor;
+    css::uno::Reference<QuoteLevelCache> m_xQuoteLevelCache;
     bool m_bFrenchQuotes = true;
     bool m_bNonBreakingSpaces = true;
     bool m_bTwoLevelQuotes = true;
@@ -135,7 +136,6 @@ private:
     inline rtl::OUString outerQuoteEnd() const;
     inline rtl::OUString innerQuoteStart() const;
     inline rtl::OUString innerQuoteEnd() const;
-    int getQuoteLevel(const css::uno::Reference<css::text::XTextRange>& xEnd) const;
     void dropReferences();
 };
 
