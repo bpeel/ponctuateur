@@ -116,13 +116,12 @@ Ponctuateur::create(const css::uno::Reference<css::text::XTextDocument>& xTextDo
     return xPonctuateur;
 }
 
-const std::array<Ponctuateur::Handler, 6> Ponctuateur::methods = {
+const std::array<Ponctuateur::Handler, 5> Ponctuateur::methods = {
     Handler{ OUString("SearchAll"), &Ponctuateur::handleSearchAll },
     Handler{ OUString("SearchPrevious"), &Ponctuateur::handleSearchPrevious },
     Handler{ OUString("SearchNext"), &Ponctuateur::handleSearchNext },
     Handler{ OUString("Replace"), &Ponctuateur::handleReplace },
     Handler{ OUString("ReplaceAll"), &Ponctuateur::handleReplaceAll },
-    Handler{ OUString("Close"), &Ponctuateur::handleClose },
 };
 
 const std::array<Ponctuateur::Toggle, 5> Ponctuateur::toggles = {
@@ -221,11 +220,6 @@ void Ponctuateur::handleReplaceAll(const css::uno::Reference<css::awt::XDialog>&
         doReplacement();
         handleSearchNext(xDialog);
     }
-}
-
-void Ponctuateur::handleClose(const css::uno::Reference<css::awt::XDialog>& xDialog)
-{
-    xDialog->endExecute();
 }
 
 css::uno::Sequence<OUString> Ponctuateur::getSupportedMethodNames()

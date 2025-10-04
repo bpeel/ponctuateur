@@ -18,9 +18,7 @@
   <dlg:button dlg:id="replace_all" dlg:tab-index="5" dlg:left="254" dlg:top="4" dlg:width="54" dlg:height="20" dlg:value="Tout remplacer">
    <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:ReplaceAll" script:language="UNO"/>
   </dlg:button>
-  <dlg:button dlg:id="close" dlg:tab-index="6" dlg:left="279" dlg:top="83" dlg:width="29" dlg:height="14" dlg:value="Fermer">
-   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:Close" script:language="UNO"/>
-  </dlg:button>
+  <dlg:button dlg:id="close" dlg:tab-index="6" dlg:left="279" dlg:top="83" dlg:width="29" dlg:height="14" dlg:value="Fermer"/>
   <dlg:checkbox dlg:id="french_quotes" dlg:tab-index="7" dlg:left="6" dlg:top="33" dlg:width="292" dlg:height="10" dlg:value="Guillemets français" dlg:checked="true">
    <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:FrenchQuotes" script:language="UNO"/>
   </dlg:checkbox>

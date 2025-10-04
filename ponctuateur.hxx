@@ -98,7 +98,6 @@ private:
     bool m_bAutoAdvance = true;
     std::optional<Replacement> m_replacement;
 
-    void handleClose(const css::uno::Reference<css::awt::XDialog>& xDialog);
     void handleSearchAll(const css::uno::Reference<css::awt::XDialog>& xDialog);
     void handleSearchPrevious(const css::uno::Reference<css::awt::XDialog>& xDialog);
     void handleSearchNext(const css::uno::Reference<css::awt::XDialog>& xDialog);
@@ -111,7 +110,7 @@ private:
         void (Ponctuateur::*pMethod)(const css::uno::Reference<css::awt::XDialog>& xDialog);
     };
 
-    static const std::array<Handler, 6> methods;
+    static const std::array<Handler, 5> methods;
 
     struct Toggle
     {
