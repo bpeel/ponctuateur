@@ -17,7 +17,8 @@
 #ifndef INCLUDED_PONCTUATEUR_FACTORY_H
 #define INCLUDED_PONCTUATEUR_FACTORY_H
 
-#include <cppuhelper/implbase4.hxx>
+#include <cppuhelper/implbase5.hxx>
+#include <com/sun/star/awt/XActionListener.hpp>
 #include <com/sun/star/awt/XTopWindowListener.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -31,6 +32,7 @@ class XComponentContext;
 }
 namespace com::sun::star::awt
 {
+class XButton;
 class XDialog2;
 }
 
@@ -39,8 +41,9 @@ namespace uk::co::busydoingnothing::ponctuateur
 class Ponctuateur;
 
 class PonctuateurFactory
-    : public cppu::WeakImplHelper4<XPonctuateurFactory, css::lang::XServiceInfo,
-                                   css::lang::XInitialization, css::awt::XTopWindowListener>
+    : public cppu::WeakImplHelper5<XPonctuateurFactory, css::lang::XServiceInfo,
+                                   css::lang::XInitialization, css::awt::XTopWindowListener,
+                                   css::awt::XActionListener>
 {
 public:
     // XInitialization will be called upon createInstanceWithArguments[AndContext]()
@@ -61,6 +64,8 @@ public:
     void SAL_CALL windowNormalized(const css::lang::EventObject& e) override;
     void SAL_CALL windowActivated(const css::lang::EventObject& e) override;
     void SAL_CALL windowDeactivated(const css::lang::EventObject& e) override;
+    // XActionListener
+    void SAL_CALL actionPerformed(const css::awt::ActionEvent& e) override;
 
     static rtl::OUString getImplementationNameStatic();
     static css::uno::Sequence<rtl::OUString> getSupportedServiceNamesStatic();
@@ -75,6 +80,7 @@ private:
         css::uno::Reference<Ponctuateur> xPonctuateur;
         css::uno::Reference<css::awt::XDialog2> xDialog;
         css::uno::Reference<css::frame::XFrame> xFrame;
+        css::uno::Reference<css::awt::XButton> xCloseButton;
     };
 
     std::vector<PonctuateurData> m_aPonctuateurs;
@@ -87,6 +93,10 @@ private:
     createDialog(const css::uno::Reference<Ponctuateur>& xPonctuateur);
 
     void disposePonctuateurData(struct PonctuateurData& data);
+
+    // This class has two XEventListener bases so this helper function
+    // is meant to help always pick the same one
+    css::lang::XEventListener* getEventListener() { return static_cast<XTopWindowListener*>(this); }
 };
 }
 

@@ -18,6 +18,8 @@
 
 #include <com/sun/star/uno/XComponentContext.hpp>
 #include <com/sun/star/awt/DialogProvider2.hpp>
+#include <com/sun/star/awt/XButton.hpp>
+#include <com/sun/star/awt/XControlContainer.hpp>
 #include <com/sun/star/awt/XDialog2.hpp>
 #include <com/sun/star/awt/XTopWindow.hpp>
 #include <com/sun/star/deployment/PackageInformationProvider.hpp>
@@ -101,10 +103,10 @@ PonctuateurFactory::createPonctuateur(const css::uno::Reference<css::frame::XFra
     PonctuateurData data;
 
     data.xFrame = xFrame;
-    xFrame->addEventListener(this);
+    xFrame->addEventListener(getEventListener());
 
     data.xPonctuateur = Ponctuateur::create(xTextDocument);
-    data.xPonctuateur->addEventListener(this);
+    data.xPonctuateur->addEventListener(getEventListener());
 
     data.xDialog = createDialog(data.xPonctuateur);
 
@@ -113,12 +115,21 @@ PonctuateurFactory::createPonctuateur(const css::uno::Reference<css::frame::XFra
 
     css::uno::Reference<css::lang::XComponent> xDialogComponent(data.xDialog, css::uno::UNO_QUERY);
     if (xDialogComponent.is())
-        xDialogComponent->addEventListener(this);
+        xDialogComponent->addEventListener(getEventListener());
 
     css::uno::Reference<css::awt::XTopWindow> xTopWindow(
         data.xDialog, css::uno::UNO_QUERY);
     if (xTopWindow.is())
         xTopWindow->addTopWindowListener(this);
+
+    css::uno::Reference<css::awt::XControlContainer> xControlContainer(
+        data.xDialog, css::uno::UNO_QUERY);
+    if (xControlContainer.is())
+    {
+        data.xCloseButton.set(xControlContainer->getControl("close"), css::uno::UNO_QUERY);
+        if (data.xCloseButton.is())
+            data.xCloseButton->addActionListener(this);
+    }
 
     m_aPonctuateurs.push_back(std::move(data));
 
@@ -163,9 +174,15 @@ void PonctuateurFactory::disposePonctuateurData(struct PonctuateurData& data)
 {
     if (data.xPonctuateur.is())
     {
-        data.xPonctuateur->removeEventListener(this);
+        data.xPonctuateur->removeEventListener(getEventListener());
         data.xPonctuateur->dispose();
         data.xPonctuateur.clear();
+    }
+
+    if (data.xCloseButton.is())
+    {
+        data.xCloseButton->removeActionListener(this);
+        data.xCloseButton.clear();
     }
 
     if (data.xDialog.is())
@@ -179,7 +196,7 @@ void PonctuateurFactory::disposePonctuateurData(struct PonctuateurData& data)
             data.xDialog, css::uno::UNO_QUERY);
         if (xDialogComponent.is())
         {
-            xDialogComponent->removeEventListener(this);
+            xDialogComponent->removeEventListener(getEventListener());
             xDialogComponent->dispose();
         }
 
@@ -188,7 +205,7 @@ void PonctuateurFactory::disposePonctuateurData(struct PonctuateurData& data)
 
     if (data.xFrame.is())
     {
-        data.xFrame->removeEventListener(this);
+        data.xFrame->removeEventListener(getEventListener());
         data.xFrame.clear();
     }
 }
@@ -199,7 +216,8 @@ void PonctuateurFactory::disposing(const css::lang::EventObject &source)
     {
         if (source.Source == it->xPonctuateur
             || source.Source == it->xDialog
-            || source.Source == it->xFrame)
+            || source.Source == it->xFrame
+            || source.Source == it->xCloseButton)
         {
             PonctuateurData& toRemovePos = *it;
             PonctuateurData toRemove = std::move(toRemovePos);
@@ -253,6 +271,21 @@ void SAL_CALL PonctuateurFactory::windowActivated(const css::lang::EventObject& 
 
 void SAL_CALL PonctuateurFactory::windowDeactivated(const css::lang::EventObject& e)
 {
+}
+
+void SAL_CALL PonctuateurFactory::actionPerformed(const css::awt::ActionEvent& e)
+{
+    for (const auto& ponctuateurData : m_aPonctuateurs)
+    {
+        if (ponctuateurData.xCloseButton == e.Source)
+        {
+            css::uno::Reference<css::lang::XComponent> xDialogComponent(
+                ponctuateurData.xDialog, css::uno::UNO_QUERY);
+            if (xDialogComponent.is())
+                xDialogComponent->dispose();
+            break;
+        }
+    }
 }
 
 PonctuateurFactory::~PonctuateurFactory()
