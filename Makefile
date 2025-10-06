@@ -30,11 +30,17 @@ CXXFILES = \
 
 SLOFILES = $(patsubst %.cxx,$(OUT_COMP_SLO)/%.$(OBJ_EXT),$(CXXFILES))
 
+TEST_CXXFILES = \
+           testquotelevel.cxx \
+           quotelevelcache.cxx
+
+TEST_SLOFILES = $(patsubst %.cxx,$(OUT_COMP_SLO)/%.$(OBJ_EXT),$(TEST_CXXFILES))
+
 IDLFILES = XPonctuateurFactory.idl
 
 # Targets
 .PHONY: ALL
-ALL : Ponctuateur
+ALL : Ponctuateur testquotelevel
 
 include $(SETTINGS)/stdtarget.mk
 
@@ -58,6 +64,7 @@ $(OUT_COMP_SLO)/protocolhandler.$(OBJ_EXT) : protocolhandler.hxx
 $(OUT_COMP_SLO)/ponctuateurfactory.$(OBJ_EXT) : ponctuateur.hxx ponctuateurfactory.hxx
 $(OUT_COMP_SLO)/exports.$(OBJ_EXT) : protocolhandler.hxx ponctuateurfactory.hxx
 $(OUT_COMP_SLO)/quotelevelcache.$(OBJ_EXT) : quotelevelcache.hxx specialchars.hxx
+$(OUT_COMP_SLO)/testquotelevel.$(OBJ_EXT) : quotelevelcache.hxx
 
 ifeq "$(OS)" "WIN"
 $(SHAREDLIB_OUT)/%.$(SHAREDLIB_EXT) : $(SLOFILES)
@@ -128,6 +135,21 @@ Ponctuateur : $(COMP_REGISTERFLAG)
 run: $(COMP1_COMP_REGISTERFLAG)
 	"$(OFFICE_PROGRAM_PATH)$(PS)soffice" --writer
 
+$(OUT_BIN)/testquotelevel$(EXT_EXT) : $(TEST_SLOFILES)
+	-$(MKDIR) $(subst /,$(PS),$(@D))
+	-$(MKDIR) $(subst /,$(PS),$(OUT_COMP_GEN))
+ifeq "$(OS)" "WIN"
+	$(LINK) $(EXE_LINK_FLAGS) /OUT:$@ /MAP:$(OUT_COMP_GEN)/$(basename $(@F)).map \
+	  $^ $(CPPUHELPERLIB) $(CPPULIB) $(SALHELPERLIB) $(SALLIB)
+else
+	$(LINK) $(EXE_LINK_FLAGS) $(LINK_LIBS) -o $@ $^ \
+	  $(CPPUHELPERLIB) $(CPPULIB) $(SALHELPERLIB) $(SALLIB) $(STDC++LIB)
+ifeq "$(OS)" "MACOSX"
+	$(INSTALL_NAME_URELIBS_BIN)  $@
+endif
+endif
+
+testquotelevel : $(OUT_BIN)/testquotelevel$(EXT_EXT)
 
 .PHONY: clean
 clean :
@@ -139,3 +161,7 @@ clean :
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_TYPEFLAG)))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(SHAREDLIB_OUT)/$(COMP_NAME).*))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_RDB)))
+
+.PHONY: check
+check : $(OUT_BIN)/testquotelevel$(EXT_EXT)
+	$<
