@@ -33,7 +33,7 @@ namespace uk::co::busydoingnothing::ponctuateur
 QuoteLevelCache::QuoteLevelCache(const css::uno::Reference<css::text::XTextDocument>& xTextDocument)
     : QuoteLevelCacheBase(m_aMutex)
     , m_bConstructed(false)
-    , m_bHaveCache(false)
+    , m_cacheState(CacheState::NONE)
     , m_xSearchable(xTextDocument, css::uno::UNO_QUERY)
 {
     if (!m_xSearchable.is())
@@ -127,14 +127,33 @@ int QuoteLevelCache::getLevel(const css::uno::Reference<css::text::XTextRange>& 
 
     bool restarted = false;
 
-    if (!m_bHaveCache)
-    {
-        jumpToFirstRange();
-        restarted = true;
-    }
-
     css::uno::Reference<css::text::XTextRange> xCachedRange(
         m_xCachedCursor, css::uno::UNO_QUERY_THROW);
+
+    switch (m_cacheState)
+    {
+        case CacheState::NONE:
+            jumpToFirstRange();
+            restarted = true;
+            break;
+        case CacheState::ONLY_START:
+            {
+                int comparison = m_xTextRangeCompare->compareRegionStarts(xPos, xCachedRange);
+
+                if (comparison > 0)
+                {
+                    jumpToFirstRange();
+                    restarted = true;
+                }
+                else if (comparison == 0)
+                    return m_cachedLevel;
+                else
+                    findRangeEnd();
+            }
+            break;
+        case CacheState::FULL:
+            break;
+    }
 
     while (true)
     {
@@ -151,7 +170,7 @@ int QuoteLevelCache::getLevel(const css::uno::Reference<css::text::XTextRange>& 
         }
         else if (comparison == 0)
         {
-            m_bHaveCache = true;
+            m_cacheState = CacheState::FULL;
             return m_cachedLevel;
         }
         else
@@ -160,7 +179,7 @@ int QuoteLevelCache::getLevel(const css::uno::Reference<css::text::XTextRange>& 
 
             if (comparison <= 0)
             {
-                m_bHaveCache = true;
+                m_cacheState = CacheState::FULL;
                 return m_cachedLevel;
             }
             else if (restarted)
@@ -254,14 +273,13 @@ void QuoteLevelCache::disposing(const css::lang::EventObject& source)
 
 void QuoteLevelCache::modified(const css::lang::EventObject& event)
 {
-    m_bHaveCache = false;
+    m_cacheState = CacheState::NONE;
 }
 
 void QuoteLevelCache::recoverCacheStart()
 {
     m_xCachedCursor->collapseToStart();
-    findRangeEnd();
-    m_bHaveCache = true;
+    m_cacheState = CacheState::ONLY_START;
 }
 
 QuoteLevelCache::~QuoteLevelCache()

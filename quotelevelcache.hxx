@@ -49,7 +49,7 @@ class QuoteLevelCache : public QuoteLevelCacheBase
 public:
     QuoteLevelCache(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
     int getLevel(const css::uno::Reference<css::text::XTextRange>& xPos);
-    bool hasCache() const { return m_bHaveCache; }
+    bool hasCache() const { return m_cacheState != CacheState::NONE; }
     void recoverCacheStart();
 
     void SAL_CALL disposing(const css::lang::EventObject& source) override;
@@ -67,7 +67,14 @@ private:
     // null.
     css::uno::Reference<css::text::XTextCursor> m_xCachedCursor;
     int m_cachedLevel;
-    bool m_bHaveCache;
+
+    enum class CacheState
+    {
+        NONE,
+        ONLY_START,
+        FULL,
+    };
+    CacheState m_cacheState;
 
     // xPos is assumed to be a point range, ie, the start and end are
     // the same. The point is compared with m_xCachedRange. The return
