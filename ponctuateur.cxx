@@ -268,12 +268,10 @@ void Ponctuateur::doReplacement()
 {
     assert(m_replacement);
 
-    bool hadLevelCache = m_xQuoteLevelCache->hasCache();
-
-    m_replacement->xRange->setString(m_replacement->sText);
-
-    if (hadLevelCache)
-        m_xQuoteLevelCache->recoverCacheStart();
+    // Keep a reference to the xRange because the replacement will
+    // trigger selectionChanged which will unref it
+    css::uno::Reference<css::text::XTextRange> xRange = m_replacement->xRange;
+    m_xQuoteLevelCache->replaceRange(xRange, m_replacement->sText);
 }
 
 css::uno::Reference<css::container::XIndexAccess> Ponctuateur::currentSelection() const

@@ -49,8 +49,8 @@ class QuoteLevelCache : public QuoteLevelCacheBase
 public:
     QuoteLevelCache(const css::uno::Reference<css::text::XTextDocument>& xTextDocument);
     int getLevel(const css::uno::Reference<css::text::XTextRange>& xPos);
-    bool hasCache() const { return m_cacheState != CacheState::NONE; }
-    void recoverCacheStart();
+    void replaceRange(const css::uno::Reference<css::text::XTextRange>& xRange,
+                      const rtl::OUString& replacement);
 
     void SAL_CALL disposing(const css::lang::EventObject& source) override;
     void SAL_CALL dispose() override;

@@ -276,10 +276,49 @@ void QuoteLevelCache::modified(const css::lang::EventObject& event)
     m_cacheState = CacheState::NONE;
 }
 
-void QuoteLevelCache::recoverCacheStart()
+void QuoteLevelCache::replaceRange(const css::uno::Reference<css::text::XTextRange>& xRange,
+                                   const OUString& replacement)
 {
-    m_xCachedCursor->collapseToStart();
-    m_cacheState = CacheState::ONLY_START;
+    if (!m_bConstructed)
+    {
+        xRange->setString(replacement);
+        return;
+    }
+
+    switch (m_cacheState)
+    {
+        case CacheState::NONE:
+            xRange->setString(replacement);
+            break;
+
+        case CacheState::FULL:
+            m_xCachedCursor->collapseToStart();
+            [[fallthrough]];
+        case CacheState::ONLY_START:
+            {
+                int comparison = m_xTextRangeCompare->compareRegionStarts(
+                    &*m_xCachedCursor, xRange);
+                // This will also set m_cacheState to NONE
+                xRange->setString(replacement);
+                if (comparison == 0)
+                {
+                    // The replacement will probably have moved our
+                    // cached cursor to the end of the replacement
+                    // range so we need to put it back to the
+                    // beginning.
+                    m_xCachedCursor->gotoRange(xRange, false);
+                    m_xCachedCursor->collapseToStart();
+                    m_cacheState = CacheState::ONLY_START;
+                }
+                else if (comparison > 0)
+                {
+                    // If the cached range is before the replacement
+                    // range then we can just preserve the start
+                    m_cacheState = CacheState::ONLY_START;
+                }
+            }
+            break;
+    }
 }
 
 QuoteLevelCache::~QuoteLevelCache()
