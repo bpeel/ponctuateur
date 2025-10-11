@@ -105,6 +105,9 @@ PonctuateurFactory::createPonctuateur(const css::uno::Reference<css::frame::XFra
     data.xFrame = xFrame;
     xFrame->addEventListener(getEventListener());
 
+    data.xTextDocument = xTextDocument;
+    data.xTextDocument->addEventListener(getEventListener());
+
     data.xPonctuateur = Ponctuateur::create(xTextDocument);
     data.xPonctuateur->addEventListener(getEventListener());
 
@@ -172,6 +175,12 @@ PonctuateurFactory::create(const css::uno::Reference<css::uno::XComponentContext
 
 void PonctuateurFactory::disposePonctuateurData(struct PonctuateurData& data)
 {
+    if (data.xTextDocument.is())
+    {
+        data.xTextDocument->removeEventListener(getEventListener());
+        data.xTextDocument.clear();
+    }
+
     if (data.xPonctuateur.is())
     {
         data.xPonctuateur->removeEventListener(getEventListener());
@@ -214,7 +223,8 @@ void PonctuateurFactory::disposing(const css::lang::EventObject &source)
 {
     for (auto it = m_aPonctuateurs.begin(); it != m_aPonctuateurs.end(); ++it)
     {
-        if (source.Source == it->xPonctuateur
+        if (source.Source == it->xTextDocument
+            || source.Source == it->xPonctuateur
             || source.Source == it->xDialog
             || source.Source == it->xFrame
             || source.Source == it->xCloseButton)

@@ -35,6 +35,10 @@ namespace com::sun::star::awt
 class XButton;
 class XDialog2;
 }
+namespace com::sun::star::text
+{
+class XTextDocument;
+}
 
 namespace uk::co::busydoingnothing::ponctuateur
 {
@@ -77,6 +81,7 @@ public:
 private:
     struct PonctuateurData
     {
+        css::uno::Reference<css::text::XTextDocument> xTextDocument;
         css::uno::Reference<Ponctuateur> xPonctuateur;
         css::uno::Reference<css::awt::XDialog2> xDialog;
         css::uno::Reference<css::frame::XFrame> xFrame;
