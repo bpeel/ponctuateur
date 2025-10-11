@@ -32,7 +32,8 @@ SLOFILES = $(patsubst %.cxx,$(OUT_COMP_SLO)/%.$(OBJ_EXT),$(CXXFILES))
 
 TEST_CXXFILES = \
            testponctuateur.cxx \
-           quotelevelcache.cxx
+           quotelevelcache.cxx \
+           ponctuateur.cxx
 
 TEST_SLOFILES = $(patsubst %.cxx,$(OUT_COMP_SLO)/%.$(OBJ_EXT),$(TEST_CXXFILES))
 
@@ -64,7 +65,7 @@ $(OUT_COMP_SLO)/protocolhandler.$(OBJ_EXT) : protocolhandler.hxx
 $(OUT_COMP_SLO)/ponctuateurfactory.$(OBJ_EXT) : ponctuateur.hxx ponctuateurfactory.hxx
 $(OUT_COMP_SLO)/exports.$(OBJ_EXT) : protocolhandler.hxx ponctuateurfactory.hxx
 $(OUT_COMP_SLO)/quotelevelcache.$(OBJ_EXT) : quotelevelcache.hxx specialchars.hxx
-$(OUT_COMP_SLO)/testponctuateur.$(OBJ_EXT) : quotelevelcache.hxx
+$(OUT_COMP_SLO)/testponctuateur.$(OBJ_EXT) : quotelevelcache.hxx ponctuateur.hxx
 
 ifeq "$(OS)" "WIN"
 $(SHAREDLIB_OUT)/%.$(SHAREDLIB_EXT) : $(SLOFILES)
