@@ -23,4 +23,7 @@
     <display-name>
         <name lang="en-US">Ponctuateur</name>
     </display-name>
+    <icon>
+      <default xlink:href="icon.svg"/>
+    </icon>
 </description>

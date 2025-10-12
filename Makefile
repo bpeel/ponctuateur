@@ -42,7 +42,8 @@ IDLFILES = XPonctuateurFactory.idl
 DATA_FILES = \
            Addons.xcu \
            ProtocolHandler.xcu \
-           ponctuateur.xdl
+           ponctuateur.xdl \
+           icon.svg
 
 # Targets
 .PHONY: ALL
