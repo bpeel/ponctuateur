@@ -29,4 +29,9 @@
     <icon>
       <default xlink:href="icon.svg"/>
     </icon>
+    <registration>
+      <simple-license accept-by="admin" suppress-on-update="true">
+        <license-text lang="en-US" xlink:href="COPYING" />
+      </simple-license>
+    </registration>
 </description>

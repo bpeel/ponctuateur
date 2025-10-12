@@ -44,7 +44,8 @@ DATA_FILES = \
            ProtocolHandler.xcu \
            ponctuateur.xdl \
            icon.svg \
-           pkg-description.txt
+           pkg-description.txt \
+           COPYING
 
 # Targets
 .PHONY: ALL
