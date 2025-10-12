@@ -23,6 +23,9 @@
     <display-name>
         <name lang="en-US">Ponctuateur</name>
     </display-name>
+    <extension-description>
+      <src lang="fr-FR" xlink:href="pkg-description.txt" />
+    </extension-description>
     <icon>
       <default xlink:href="icon.svg"/>
     </icon>

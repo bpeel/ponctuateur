@@ -1,0 +1,1 @@
+Une extension pour LibreOffice qui fournit une boîte de dialogue du style « rechercher et remplacer » pour appliquer quelques règles de ponctuation françaises. Notamment le but est de remplacer les guillemets avec le style « français » et ajouter des espaces insécables avant des signes de ponctuation.

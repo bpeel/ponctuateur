@@ -43,7 +43,8 @@ DATA_FILES = \
            Addons.xcu \
            ProtocolHandler.xcu \
            ponctuateur.xdl \
-           icon.svg
+           icon.svg \
+           pkg-description.txt
 
 # Targets
 .PHONY: ALL
