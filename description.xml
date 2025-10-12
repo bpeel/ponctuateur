@@ -21,7 +21,8 @@
     <identifier value="uk.co.busydoingnothing.ponctuateur"/>
     <platform value="#EXTENSION_PLATFORM#"/>
     <display-name>
-        <name lang="en-US">Ponctuateur</name>
+      <name lang="en-US">Ponctuateur</name>
+      <name lang="fr-FR">Ponctuateur</name>
     </display-name>
     <extension-description>
       <src lang="fr-FR" xlink:href="pkg-description.txt" />
