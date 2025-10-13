@@ -54,7 +54,7 @@ ALL : Ponctuateur testponctuateur
 include $(SETTINGS)/stdtarget.mk
 
 ifeq "$(OS)" "WIN"
-LOCAL_CXX_FLAGS=/std:c++20
+LOCAL_CXX_FLAGS=/std:c++20 /utf-8
 else
 LOCAL_CXX_FLAGS=-std=c++20
 endif
