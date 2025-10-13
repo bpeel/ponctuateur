@@ -113,11 +113,47 @@ void testTextLevels(const css::uno::Reference<css::text::XTextDocument>& xTextDo
     }
 }
 
+void testOnlyStartCache(const css::uno::Reference<css::text::XTextDocument> xTextDocument,
+                        int pos,
+                        int expectedLevel)
+{
+    css::uno::Reference<css::text::XText> xText = xTextDocument->getText();
+    css::uno::Reference<css::text::XTextCursor> xCursor
+        = xText->createTextCursor();
+
+    xText->setString(literalToString(u"before «inside» after"));
+
+    // Get the level inside the quotes so that the cached range will
+    // be the entire “inside” string
+    css::uno::Reference<QuoteLevelCache> quoteLevelCache = new QuoteLevelCache(xTextDocument);
+
+    xCursor->gotoStart(false);
+    assert(xCursor->goRight(11, false));
+
+    assert(quoteLevelCache->getLevel(&*xCursor) == 1);
+
+    // Modify the text so that the cached range will only contain the start
+    assert(xCursor->goRight(1, true));
+    quoteLevelCache->replaceRange(&*xCursor, OUString("o"));
+
+    xCursor->gotoStart(false);
+    assert(xCursor->goRight(pos, false));
+
+    assert(quoteLevelCache->getLevel(&*xCursor) == expectedLevel);
+}
+
 void testQuoteLevelCache(const css::uno::Reference<css::text::XTextDocument> xTextDocument)
 {
     std::array<int, 16> expectedValues = { 0, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1, 0 };
 
     testTextLevels(xTextDocument, u"\"1\" «1«2«3»2»1»", expectedValues);
+
+    // Test a point before the cached range
+    testOnlyStartCache(xTextDocument, 0, 0);
+    // Test at the cached point
+    testOnlyStartCache(xTextDocument, 8, 1);
+    // Test after the cached point
+    testOnlyStartCache(xTextDocument, 17, 0);
 }
 
 void setToggle(const css::uno::Reference<Ponctuateur>& xPonctuateur,
