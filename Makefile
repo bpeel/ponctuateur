@@ -107,15 +107,15 @@ $(COMP_UNOPKG_DESCRIPTION) :  description.xml
 # rule for component package manifest
 $(OUT_COMP_GEN)/%/manifest.xml : manifest.xml.in
 	-$(MKDIR) $(subst /,$(PS),$(@D))
-	sed -e 's|@UNOPKG_PLATFORM@|$(UNOPKG_PLATFORM)|g' \
-	-e 's|@COMP_NAME@|$(COMP_NAME)|g' \
-	-e 's|@SO_PATH@|$(COMP_NAME)|g' \
-	-e 's|@URI@|$(subst /META-INF,,$(subst $(OUT_COMP_GEN)/,,$(UNOPKG_PLATFORM)/$(@D))).uno.$(SHAREDLIB_EXT)|g' \
+	sed -e "s|@UNOPKG_PLATFORM@|$(UNOPKG_PLATFORM)|g" \
+	-e "s|@COMP_NAME@|$(COMP_NAME)|g" \
+	-e "s|@SO_PATH@|$(COMP_NAME)|g" \
+	-e "s|@URI@|$(subst /META-INF,,$(subst $(OUT_COMP_GEN)/,,$(UNOPKG_PLATFORM)/$(@D))).uno.$(SHAREDLIB_EXT)|g" \
 	< $< > $@
 
 $(COMP_COMPONENTS) : ponctuateur.components.in
 	-$(MKDIR) $(subst /,$(PS),$(@D))
-	sed -e 's|@URI@|$(UNOPKG_PLATFORM)/$(COMP_IMPL_NAME)|g' < $< > $@
+	sed -e "s|@URI@|$(UNOPKG_PLATFORM)/$(COMP_IMPL_NAME)|g" < $< > $@
 
 # rule for component package file
 $(COMP_PACKAGE) : $(SHAREDLIB_OUT)/$(COMP_IMPL_NAME) $(DATA_FILES) $(COMP_UNOPKG_MANIFEST) $(COMP_COMPONENTS) $(COMP_UNOPKG_DESCRIPTION)
