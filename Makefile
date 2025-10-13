@@ -176,6 +176,7 @@ clean :
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_TYPEFLAG)))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(SHAREDLIB_OUT)/$(COMP_NAME).*))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(COMP_RDB)))
+	-$(DEL) $(subst \\,\,$(subst /,$(PS),$(OUT_BIN)/testponctuateur$(EXT_EXT)))
 
 .PHONY: check
 check : $(OUT_BIN)/testponctuateur$(EXT_EXT)
