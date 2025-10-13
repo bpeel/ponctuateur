@@ -80,23 +80,6 @@ QuoteLevelCache::QuoteLevelCache(const css::uno::Reference<css::text::XTextDocum
     m_bConstructed = true;
 }
 
-int QuoteLevelCache::compareWithCachedRange(
-    const css::uno::Reference<css::text::XTextRange>& xPos) const
-{
-    const css::uno::Reference<css::text::XTextRange> xCachedRange(
-        m_xCachedCursor, css::uno::UNO_QUERY_THROW);
-    int comparison = m_xTextRangeCompare->compareRegionEnds(xPos, xCachedRange);
-
-    if (comparison < -1)
-        return 1;
-    else if (comparison == 0)
-        return 0;
-
-    comparison = m_xTextRangeCompare->compareRegionStarts(xPos, xCachedRange);
-
-    return comparison <= 0 ? 0 : -1;
-}
-
 void QuoteLevelCache::findRangeEnd()
 {
     css::uno::Reference<css::text::XTextRange> xSearchPos(

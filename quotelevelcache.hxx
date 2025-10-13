@@ -76,14 +76,6 @@ private:
     };
     CacheState m_cacheState;
 
-    // xPos is assumed to be a point range, ie, the start and end are
-    // the same. The point is compared with m_xCachedRange. The return
-    // value is:
-    // 1: if the point is after the range
-    // 0: if the point is in the range
-    // -1: if the point is before the range
-    int compareWithCachedRange(const css::uno::Reference<css::text::XTextRange>& xPos) const;
-
     void setLevelFromStart(const css::uno::Reference<css::text::XTextRange>& xStart, int level);
     bool setNextRange();
     void findRangeEnd();
