@@ -169,8 +169,9 @@ void testReplacementOptions(const css::uno::Reference<css::text::XTextDocument>&
 
     testReplaceAll(xTextDocument,
                    xPonctuateur,
-                   u"Level 0 «Level 1 «Level 2 «Level 3»»» What! Is this? It’s this: One; two",
-                   u"Level 0 «Level 1 «Level 2 «Level 3»»» What ! "
+                   u"Level 0 «Level 1 «Level 2 «Level 3»»» \"english\" What! "
+                   "Is this? It’s this: One; two",
+                   u"Level 0 «Level 1 «Level 2 «Level 3»»» \"english\" What ! "
                    "Is this ? It’s this : One ; two");
 
     setToggle(xPonctuateur, u"FrenchQuotes", true);
@@ -197,6 +198,25 @@ void testReplacementOptions(const css::uno::Reference<css::text::XTextDocument>&
                    xPonctuateur,
                    u"Level 0 «Level 1 «Level 2»» What! Is this? It’s this: One; two",
                    u"Level 0 « Level 1 “Level 2” » What ! Is this ? It’s this : One ; two");
+
+    xPonctuateur->dispose();
+}
+
+void testDirectionlessQuotes(const css::uno::Reference<css::text::XTextDocument>& xTextDocument)
+{
+    css::uno::Reference<Ponctuateur> xPonctuateur = Ponctuateur::create(xTextDocument);
+
+    testReplaceAll(xTextDocument,
+                   xPonctuateur,
+                   u"\"What is your favourite colour?\" asked the wizard. "
+                   "\"Blue. No yel– Auuuuuuuugh!\" replied Galahad.",
+                   u"« What is your favourite colour ? » asked the wizard. "
+                   "« Blue. No yel– Auuuuuuuugh ! » replied Galahad.");
+
+    testReplaceAll(xTextDocument,
+                   xPonctuateur,
+                   u"«Nested «directionless quotes\" don’t really work.\"",
+                   u"« Nested “directionless quotes” don’t really work. »");
 
     xPonctuateur->dispose();
 }
@@ -304,6 +324,7 @@ int main()
 
     testQuoteLevelCache(xTextDocument);
     testReplacementOptions(xTextDocument);
+    testDirectionlessQuotes(xTextDocument);
     testReplaceBackwards(xTextDocument);
     testNoAdvance(xTextDocument);
 
