@@ -53,6 +53,12 @@ ALL : Ponctuateur testponctuateur
 
 include $(SETTINGS)/stdtarget.mk
 
+ifeq "$(OS)" "WIN"
+LOCAL_CXX_FLAGS=/std:c++20
+else
+LOCAL_CXX_FLAGS=-std=c++20
+endif
+
 $(OUT_BIN)/%.rdb : $(IDLFILES)
 	-$(MKDIR) $(subst /,$(PS),$(@D))
 	-$(DEL) $(subst \\,\,$(subst /,$(PS),$@))
@@ -66,7 +72,7 @@ $(COMP_TYPEFLAG) : $(COMP_RDB) $(SDKTYPEFLAG)
 
 $(OUT_COMP_SLO)/%.$(OBJ_EXT) : %.cxx $(COMP_TYPEFLAG)
 	-$(MKDIR) $(subst /,$(PS),$(@D))
-	$(CC) -std=c++20 $(CC_FLAGS) $(CC_INCLUDES) -I$(OUT_COMP_INC) $(CC_DEFINES) $(CC_OUTPUT_SWITCH)$(subst /,$(PS),$@) $<
+	$(CC) $(LOCAL_CXX_FLAGS) $(CC_FLAGS) $(CC_INCLUDES) -I$(OUT_COMP_INC) $(CC_DEFINES) $(CC_OUTPUT_SWITCH)$(subst /,$(PS),$@) $<
 
 $(OUT_COMP_SLO)/ponctuateur.$(OBJ_EXT) : ponctuateur.hxx specialchars.hxx quotelevelcache.hxx
 $(OUT_COMP_SLO)/protocolhandler.$(OBJ_EXT) : protocolhandler.hxx
