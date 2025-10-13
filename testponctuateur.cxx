@@ -17,6 +17,7 @@
 #include <iostream>
 #include <span>
 #include <string>
+#include <array>
 #include <assert.h>
 
 #include <cppuhelper/implbase1.hxx>
